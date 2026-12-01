@@ -589,3 +589,46 @@
     border-radius: 6px;
     object-fit: cover;
 }
+
+.vendor-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.vendor-pagination-button,
+.vendor-pagination-page {
+    display: inline-flex;
+    min-width: 36px;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border: 1px solid #b9c9c1;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #18382a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.vendor-pagination-button:hover,
+.vendor-pagination-page:hover {
+    border-color: #18c964;
+    background: #e7f8ed;
+}
+
+.vendor-pagination-current {
+    border-color: #18c964;
+    background: #168b46;
+    color: #ffffff;
+}
+
+.vendor-pagination-disabled {
+    border-color: #d7dfda;
+    background: #f0f3f1;
+    color: #8a9690;
+}

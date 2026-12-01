@@ -110,6 +110,31 @@
                     <p class="vendor-note">No food listings have been added for this outlet yet.</p>
                 @endforelse
             </div>
+
+            {{-- Pagination --}}
+            @if ($foodListings->hasPages())
+                <nav class="vendor-pagination" aria-label="Vendor inventory pages">
+                    @if ($foodListings->onFirstPage())
+                        <span class="vendor-pagination-button vendor-pagination-disabled">Previous</span>
+                    @else
+                        <a class="vendor-pagination-button" href="{{ $foodListings->previousPageUrl() }}">Previous</a>
+                    @endif
+
+                    @for ($pageNumber = 1; $pageNumber <= $foodListings->lastPage(); $pageNumber++)
+                        @if ($pageNumber === $foodListings->currentPage())
+                            <span class="vendor-pagination-page vendor-pagination-current">{{ $pageNumber }}</span>
+                        @else
+                            <a class="vendor-pagination-page" href="{{ $foodListings->url($pageNumber) }}">{{ $pageNumber }}</a>
+                        @endif
+                    @endfor
+
+                    @if ($foodListings->hasMorePages())
+                        <a class="vendor-pagination-button" href="{{ $foodListings->nextPageUrl() }}">Next</a>
+                    @else
+                        <span class="vendor-pagination-button vendor-pagination-disabled">Next</span>
+                    @endif
+                </nav>
+            @endif
         </div>
     </section>
 @endsection

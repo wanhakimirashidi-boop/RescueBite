@@ -43,7 +43,6 @@
                 <button class="vendor-submit-button" type="submit">Verify and claim</button>
             </form>
 
-            <p class="vendor-note">For testing, use the seeded code <strong>RB-DEMO01</strong>.</p>
         </div>
     </section>
 @endsection
