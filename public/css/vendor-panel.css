@@ -359,6 +359,13 @@
     font-size: 29px;
 }
 
+.vendor-outlet-closing-time {
+    margin: 8px 0 0;
+    color: #08763b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .vendor-back-link {
     display: inline-flex;
     align-items: center;

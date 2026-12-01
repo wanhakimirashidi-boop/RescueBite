@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FoodListing;
 use App\Models\Reservation;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,10 +69,26 @@ class VendorController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        // Check if the pickup deadline is before the outlet closing time
+        $vendorOutlet = auth()->user()->vendorOutlet;
+
+        if (!$vendorOutlet->closing_time) {
+            return back()->withInput()->with('error', 'Your outlet closing time has not been set. Please ask an administrator to update your outlet details.');
+        }
+
+        $pickupDeadline = Carbon::parse($validated['expiry_time']);
+        $outletClosingTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
+
+        if ($pickupDeadline->greaterThan($outletClosingTime)) {
+            return back()->withInput()->withErrors([
+                'expiry_time' => 'The pickup deadline must be at or before your outlet closing time.',
+            ]);
+        }
+
         $imagePath = $request->file('image')->store('food-listings', 'public');
 
         unset($validated['image']);
-        $validated['vendor_outlet_id'] = auth()->user()->vendorOutlet->id;
+        $validated['vendor_outlet_id'] = $vendorOutlet->id;
         $validated['image_path'] = $imagePath;
         $validated['status'] = 'active';
 

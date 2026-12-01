@@ -19,9 +19,16 @@
                 <div>
                     <p class="eyebrow">New food listing</p>
                     <h2>Food details</h2>
+                    @if ($vendorOutlet->closing_time)
+                        <p class="vendor-outlet-closing-time">Outlet closes at {{ $vendorOutlet->formatClosingTime('g:i A') }}</p>
+                    @endif
                 </div>
                 <a class="vendor-back-link" href="{{ route('vendor.dashboard') }}">Back to inventory</a>
             </div>
+
+            @if (session('error'))
+                <p class="vendor-error-message">{{ session('error') }}</p>
+            @endif
 
             {{-- when "Add Surplus" button clicked, send form to POST vendor/surplus (web.php) --}}
             <form class="vendor-form" method="POST" action="{{ route('vendor.food-listings.store') }}" enctype="multipart/form-data">

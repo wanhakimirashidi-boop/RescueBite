@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
         ], [
             'outlet_name' => 'Ros Cinta,',
             'outlet_location' => 'UPTEN',
+            'closing_time' => '22:00',
         ]);
 
         $chickenWrapListing = FoodListing::updateOrCreate([
