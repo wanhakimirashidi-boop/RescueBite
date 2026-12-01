@@ -93,7 +93,7 @@
                                 @endif
                             </div>
                             <div class="vendor-listing-actions">
-                                <a class="vendor-edit-image-button" href="{{ route('vendor.food-listings.image.edit', $foodListing) }}">Edit image</a>
+                                <a class="vendor-edit-listing-button" href="{{ route('vendor.food-listings.edit', $foodListing) }}">Edit listing</a>
                                 <form method="POST" action="{{ route('vendor.food-listings.destroy', $foodListing) }}" onsubmit="return confirm('Delete this food listing?');">
                                     @csrf
                                     @method('DELETE')

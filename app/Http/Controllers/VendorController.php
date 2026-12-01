@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\FoodListing;
 use App\Models\Reservation;
-use Carbon\Carbon;
+use App\Services\FoodListingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class VendorController extends Controller
 {
+    private $foodListingService;
+
+    public function __construct(FoodListingService $foodListingService)
+    {
+        $this->foodListingService = $foodListingService;
+    }
+
     // shows the vendor inventory page using data from VendorOutlet, FoodListing, Reservation, and vendor/dashboard.blade.php
     public function dashboard()
     {
@@ -58,17 +65,7 @@ class VendorController extends Controller
     // this receives data from create-food-listing.blade.php and use the FoodListing model
     public function storeFoodListing(Request $request)
     {
-        $validated = $request->validate([
-            'item_name' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string', 'max:100'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'discounted_price' => ['required', 'numeric', 'min:0'],
-            'original_price' => ['required', 'numeric', 'gte:discounted_price'],
-            'pickup_start_at' => ['required', 'date', 'after:now', 'before:expiry_time'],   // for when when consumer can start pickup
-            'expiry_time' => ['required', 'date', 'after:now'],                             // for when consumer must pickup by this time
-            'food_expiry_at' => ['nullable', 'date', 'after_or_equal:expiry_time'],         // actual food expiry
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $validated = $request->validate($this->getFoodListingValidationRules(true, true));
 
         // Check if the pickup deadline is before the outlet closing time
         $vendorOutlet = auth()->user()->vendorOutlet;
@@ -77,23 +74,10 @@ class VendorController extends Controller
             return back()->withInput()->with('error', 'Your outlet opening and closing times have not been set. Please ask an administrator to update your outlet details.');
         }
 
-        $pickupStartTime = Carbon::parse($validated['pickup_start_at']);
-        $pickupDeadline = Carbon::parse($validated['expiry_time']);
-        $outletOpeningTime = Carbon::parse($pickupStartTime->format('Y-m-d') . ' ' . $vendorOutlet->opening_time);
-        $outletClosingTime = Carbon::parse($pickupStartTime->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
-        $deadlineDayOpeningTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->opening_time);
-        $deadlineDayClosingTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
+        $pickupTimeErrors = $this->foodListingService->getPickupTimeErrors($vendorOutlet, $validated['pickup_start_at'], $validated['expiry_time']);
 
-        if ($pickupStartTime->lessThan($outletOpeningTime) || $pickupStartTime->greaterThan($outletClosingTime)) {
-            return back()->withInput()->withErrors([
-                'pickup_start_at' => 'The pickup start time must be during your outlet opening hours.',
-            ]);
-        }
-
-        if ($pickupDeadline->lessThan($deadlineDayOpeningTime) || $pickupDeadline->greaterThan($deadlineDayClosingTime)) {
-            return back()->withInput()->withErrors([
-                'expiry_time' => 'The pickup deadline must be during your outlet opening hours.',
-            ]);
+        if (count($pickupTimeErrors) > 0) {
+            return back()->withInput()->withErrors($pickupTimeErrors);
         }
 
         $imagePath = $request->file('image')->store('food-listings', 'public');
@@ -110,13 +94,15 @@ class VendorController extends Controller
 
     // opens the Edit Image form for one food listing after confirming that it belongs to the logged in vendor
     // this sends the selected FoodListing model to edit-food-listing-image.blade.php
-    public function editFoodListingImage(FoodListing $foodListing)
+    // The full Edit Listing form now replaces the earlier image-only page.
+    // It sends the selected FoodListing model to vendor/edit-food-listing.blade.php.
+    public function editFoodListing(FoodListing $foodListing)
     {
         $vendorOutlet = auth()->user()->vendorOutlet;
 
         $this->ensureFoodListingBelongsToVendor($foodListing, $vendorOutlet->id);
 
-        return view('vendor.edit-food-listing-image', [
+        return view('vendor.edit-food-listing', [
             'vendorOutlet' => $vendorOutlet,
             'foodListing' => $foodListing,
         ]);
@@ -124,27 +110,37 @@ class VendorController extends Controller
 
     // replace one listing image, deletes the old stored image, and updates image_path in the FoodListing model
     // this receives the new file from edit-food-listing-image.blade.php
-    public function updateFoodListingImage(Request $request, FoodListing $foodListing)
+    // Updates all details and the optional replacement image from vendor/edit-food-listing.blade.php.
+    public function updateFoodListing(Request $request, FoodListing $foodListing)
     {
         $vendorOutlet = auth()->user()->vendorOutlet;
 
         $this->ensureFoodListingBelongsToVendor($foodListing, $vendorOutlet->id);
 
-        $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $validated = $request->validate($this->getFoodListingValidationRules(false, false));
 
-        if ($foodListing->image_path) {
-            Storage::disk('public')->delete($foodListing->image_path);
+        if (!$vendorOutlet->opening_time || !$vendorOutlet->closing_time) {
+            return back()->withInput()->with('error', 'Your outlet opening and closing times have not been set. Please ask an administrator to update your outlet details.');
         }
 
-        $imagePath = $request->file('image')->store('food-listings', 'public');
+        $pickupTimeErrors = $this->foodListingService->getPickupTimeErrors($vendorOutlet, $validated['pickup_start_at'], $validated['expiry_time']);
 
-        $foodListing->update([
-            'image_path' => $imagePath,
-        ]);
+        if (count($pickupTimeErrors) > 0) {
+            return back()->withInput()->withErrors($pickupTimeErrors);
+        }
 
-        return redirect()->route('vendor.dashboard')->with('success', 'Food image updated successfully.');
+        if ($request->hasFile('image')) {
+            if ($foodListing->image_path) {
+                Storage::disk('public')->delete($foodListing->image_path);
+            }
+
+            $validated['image_path'] = $request->file('image')->store('food-listings', 'public');
+        }
+
+        unset($validated['image']);
+        $foodListing->update($validated);
+
+        return redirect()->route('vendor.dashboard')->with('success', 'Food listing updated successfully.');
     }
 
     // delete one food listing and its stored image after confirming that the listing belongs to the logged in vendor
@@ -213,5 +209,32 @@ class VendorController extends Controller
         if ($foodListing->vendor_outlet_id !== $vendorOutletId) {
             abort(403);
         }
+    }
+
+    // Shares the food listing form rules between the Add Surplus and Edit Listing actions.
+    private function getFoodListingValidationRules($imageRequired, $pickupStartMustBeFuture)
+    {
+        $imageRules = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'];
+        $pickupStartRules = ['required', 'date', 'before:expiry_time'];
+
+        if ($imageRequired) {
+            $imageRules[0] = 'required';
+        }
+
+        if ($pickupStartMustBeFuture) {
+            $pickupStartRules[] = 'after:now';
+        }
+
+        return [
+            'item_name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:100'],
+            'quantity' => ['required', 'integer', 'min:1'],
+            'discounted_price' => ['required', 'numeric', 'min:0'],
+            'original_price' => ['required', 'numeric', 'gte:discounted_price'],
+            'pickup_start_at' => $pickupStartRules,   // for when when consumer can start pickup
+            'expiry_time' => ['required', 'date', 'after:now'],                             // for when consumer must pickup by this time
+            'food_expiry_at' => ['nullable', 'date', 'after_or_equal:expiry_time'],         // actual food expiry
+            'image' => $imageRules,
+        ];
     }
 }

@@ -223,6 +223,19 @@
     background: #39433f;
 }
 
+.category-button-active {
+    background: #168b46;
+    border-color: #48d776;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.category-button-active:hover {
+    background: #0d7a39;
+    border-color: #53e78a;
+    box-shadow: none;
+}
+
 .consumer-food-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

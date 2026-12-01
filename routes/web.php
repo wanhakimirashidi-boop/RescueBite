@@ -57,13 +57,13 @@ Route::post('/vendor/surplus', [VendorController::class, 'storeFoodListing'])
     ->name('vendor.food-listings.store');
 
 // Vendor routes - Edit food listing
-Route::get('/vendor/food-listings/{foodListing}/image/edit', [VendorController::class, 'editFoodListingImage'])
+Route::get('/vendor/food-listings/{foodListing}/edit', [VendorController::class, 'editFoodListing'])
     ->middleware(['auth', 'verified', 'role:vendor'])
-    ->name('vendor.food-listings.image.edit');
-// Vendor routes - Update food listing image
-Route::patch('/vendor/food-listings/{foodListing}/image', [VendorController::class, 'updateFoodListingImage'])      // PATCH = update existing things
+    ->name('vendor.food-listings.edit');
+// Vendor routes - Update food listing details
+Route::patch('/vendor/food-listings/{foodListing}', [VendorController::class, 'updateFoodListing'])      // PATCH = update existing things
     ->middleware(['auth', 'verified', 'role:vendor'])
-    ->name('vendor.food-listings.image.update');
+    ->name('vendor.food-listings.update');
 // Vendor routes - Delete food listing
 Route::delete('/vendor/food-listings/{foodListing}', [VendorController::class, 'destroyFoodListing'])
     ->middleware(['auth', 'verified', 'role:vendor'])
