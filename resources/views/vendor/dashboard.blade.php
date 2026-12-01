@@ -81,7 +81,7 @@
                             <div class="vendor-listing-information">
                                 <span>Quantity: {{ $foodListing->quantity }}</span>
                                 <span>Reservations: {{ $foodListing->reservations_count }}</span>
-                                <span>Expires: {{ $foodListing->expiry_time->format('g:i A') }}</span>
+                                <span>Pickup deadline: {{ $foodListing->expiry_time->format('d M Y, g:i A') }}</span>
                             </div>
                             <div class="vendor-listing-actions">
                                 <a class="vendor-edit-image-button" href="{{ route('vendor.food-listings.image.edit', $foodListing) }}">Edit image</a>

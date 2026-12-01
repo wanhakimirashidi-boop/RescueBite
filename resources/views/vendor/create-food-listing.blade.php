@@ -59,8 +59,9 @@
                     </div>
 
                     <div class="vendor-field">
-                        <label for="expiry_time">Expiry time</label>
+                        <label for="expiry_time">Pickup deadline</label>
                         <input id="expiry_time" type="datetime-local" name="expiry_time" value="{{ old('expiry_time') }}" required>
+                        <p class="vendor-field-help">Set the last date and time a consumer may collect this food.</p>
                         @if ($errors->has('expiry_time'))
                             <p class="vendor-field-error">{{ $errors->first('expiry_time') }}</p>
                         @endif

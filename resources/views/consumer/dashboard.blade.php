@@ -95,7 +95,7 @@
                             <p class="food-vendor">{{ $foodListing->vendorOutlet->outlet_name }}</p>
                             <h3>{{ $foodListing->item_name }}</h3>
                             <p class="food-location">{{ $foodListing->vendorOutlet->outlet_location }}</p>
-                            <div class="food-details"><span>Pick up by {{ $foodListing->expiry_time->format('g:i A') }}</span><span>{{ $foodListing->quantity }} left</span></div>
+                            <div class="food-details"><span>Pick up by {{ $foodListing->expiry_time->format('d M, g:i A') }}</span><span>{{ $foodListing->quantity }} left</span></div>
                             <div class="consumer-price"><strong>RM {{ $foodListing->discounted_price }}</strong><span>RM {{ $foodListing->original_price }}</span></div>
                             <a class="button consumer-reserve-button" href="{{ route('consumer.reservations.confirm', $foodListing) }}">Reserve</a>
                         </div>
