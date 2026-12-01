@@ -82,7 +82,7 @@ class AdminReportController extends Controller
             fputcsv($fileHandle, ['Items Rescued (Claimed)', $reportData['itemsRescued']]);
             fputcsv($fileHandle, ['Active Vendors', $reportData['activeVendorsCount']]);
             fputcsv($fileHandle, ['Overall Savings (RM)', number_format($reportData['overallSavings'], 2, '.', '')]);
-            fputcsv($fileHandle, ['Recovered Revenue (RM)', number_format($reportData['overallRevenue'], 2, '.', '')]);
+            fputcsv($fileHandle, ['Recovered Revenue (RM)', number_format($reportData['overallRevenue'], 2, '.', '')]); // formula: sum of all claimed reservations * discounted_price
             fputcsv($fileHandle, ['Expired Reservations', $reportData['expiredReservationsCount']]);
             fputcsv($fileHandle, ['Unsold Food Wasted (Qty)', $reportData['unsoldFoodWasted']]);
             fputcsv($fileHandle, []);

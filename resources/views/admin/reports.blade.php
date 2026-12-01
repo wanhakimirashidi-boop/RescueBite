@@ -75,12 +75,12 @@
                         </article>
                         <article class="admin-report-metric admin-report-metric-pink">
                             <strong>RM {{ number_format($reportData['overallSavings'], 2) }}</strong>
-                            <span>Overall Savings</span>
+                            <span>Overall Savings</span>    {{--Overall Savings Formula: sum of all claimed reservations * (original_price - discounted_price) --}}
                         </article>
                     </div>
 
                     <div class="admin-report-waste-row">
-                        <span>Recovered Revenue: <strong class="admin-cell-green">RM {{ number_format($reportData['overallRevenue'], 2) }}</strong></span>
+                        <span>Recovered Revenue: <strong class="admin-cell-green">RM {{ number_format($reportData['overallRevenue'], 2) }}</strong></span>  {{--Recovered Revenue Formula: sum of all claimed reservations * discounted_price--}}
                         <span>Expired Reservations: <strong class="admin-cell-red">{{ $reportData['expiredReservationsCount'] }}</strong></span>
                         <span>Unsold Food Wasted: <strong class="admin-cell-red">{{ $reportData['unsoldFoodWasted'] }}</strong></span>
                     </div>
