@@ -39,6 +39,22 @@
 - Implement changes step by step (according to its relevent functions and files), do not do all in one prompt
 - After implementation, ensure to provide brief summary of the changes you've made
 
+## Learning-Friendly Coding Style
+
+- Write code as if the project owner is learning Laravel while reading every changed file.
+- Before editing, briefly state which files will change and the purpose of the change.
+- Make one feature or closely related function work at a time. Do not combine unrelated improvements in one change.
+- Prefer clear multi-line code over clever short code. Use meaningful intermediate variables when they make the logic easier to follow.
+- Explain controller logic by following the real path: route in `web.php` -> controller method -> model or service -> Blade view.
+- Add a short, plain-English comment above a controller method when it would help explain what the method does and which page or route calls it.
+- Keep comments accurate, but never delete or rewrite user-written comments without permission.
+- Use simple validation rules, `if` statements, `foreach` loops, normal Eloquent queries, and direct Blade conditions that a beginner can trace.
+- Avoid compact, advanced, or unfamiliar syntax when an ordinary Laravel approach is clearer.
+- Reuse code only when there is meaningful repetition: use a clearly named Service for repeated business rules and `@include` for repeated Blade sections. Do not create files only to hold a few lines.
+- When building a UI action such as pagination, filtering, editing, or deleting, connect it to real backend logic instead of creating a frontend-only demonstration.
+- For test data, prefer a named Laravel seeder over large pasted Tinker commands. Keep test seeders clearly labelled, repeatable, and limited to test records.
+- After each change, explain what changed, why it is needed, and how the key variables, route, controller, and view connect. Mention checks that were run and any check that could not be run.
+
 ## Database And Backend
 
 - Implement backend and database logic when a UI feature needs real functionality; do not leave misleading frontend-only behavior such as fake pagination or fake search.
@@ -49,6 +65,7 @@
 - Validate every form request in the controller before saving data.
 - Protect role-specific routes with `auth`, `verified`, and the appropriate role middleware.
 - Verify a vendor owns a food listing before allowing that vendor to update or delete it.
+- Never run `php artisan migrate:fresh`, `php artisan db:wipe`, or another database-reset command. Preserve all existing database values unless the user explicitly requests a specific destructive operation.
 
 ## RescueBite Business Rules
 
