@@ -287,6 +287,11 @@
     margin-bottom: 13px;
 }
 
+.food-details div {
+    display: grid;
+    gap: 4px;
+}
+
 .consumer-price {
     margin-bottom: 16px;
 }

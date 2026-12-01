@@ -63,6 +63,7 @@ class VendorController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
             'discounted_price' => ['required', 'numeric', 'min:0'],
             'original_price' => ['required', 'numeric', 'gte:discounted_price'],
+            'pickup_start_at' => ['required', 'date', 'after:now', 'before:expiry_time'],   // for when consumer should pickup surplus issue
             'expiry_time' => ['required', 'date', 'after:now'],
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);

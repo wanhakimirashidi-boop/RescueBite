@@ -45,6 +45,9 @@
                             <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p> {{-- refer to database --}}
                             <h3>{{ $reservation->foodListing->item_name }}</h3> {{-- Food Item Name --}}
                             <p class="food-location">{{ $reservation->foodListing->vendorOutlet->outlet_location }}</p> {{-- Vendor Outlet Location --}}
+                            @if ($reservation->foodListing->pickup_start_at)
+                                <p class="rescue-pickup-time">Ready from {{ $reservation->foodListing->pickup_start_at->format('l, d F Y, g:i A') }}</p>
+                            @endif
                             <p class="rescue-pickup-time">Pick up by {{ $reservation->foodListing->expiry_time->format('l, d F Y, g:i A') }}</p> {{-- Food Expiry Time --}}
                                 {{-- l: day of the week (tuesday), d: Day of month (13), F: Full month name (December), [g: 12 hour format (1-12), :i : minutes (00-59), A: uppercase (PM)]--}}
                         </div>

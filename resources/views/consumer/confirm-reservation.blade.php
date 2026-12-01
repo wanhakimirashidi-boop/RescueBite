@@ -28,6 +28,9 @@
                     <p class="food-vendor">{{ $foodListing->vendorOutlet->outlet_name }}</p>
                     <h2>{{ $foodListing->item_name }}</h2>
                     <p class="food-location">{{ $foodListing->vendorOutlet->outlet_location }}</p>
+                    @if ($foodListing->pickup_start_at)
+                        <p class="reservation-confirmation-pickup">Ready for pickup from {{ $foodListing->pickup_start_at->format('l, d F Y, g:i A') }}</p> {{-- solution for consumer pickup before store closes--}}
+                    @endif
                     <p class="reservation-confirmation-pickup">Pick up by {{ $foodListing->expiry_time->format('l, d F Y, g:i A') }}</p>    {{-- l: day of the week (tuesday), d: Day of month (13), F: Full month name (December), [g: 12 hour format (1-12), :i : minutes (00-59), A: uppercase (PM)]--}}
                     <p class="reservation-confirmation-quantity">{{ $foodListing->quantity }} available</p>
                     <p class="reservation-confirmation-price">Price: RM {{ $foodListing->discounted_price }}</p>

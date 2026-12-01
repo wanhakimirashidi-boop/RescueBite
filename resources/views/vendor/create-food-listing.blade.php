@@ -59,6 +59,23 @@
                     </div>
 
                     <div class="vendor-field">
+                        <label for="pickup_start_at">Ready for pickup from</label>
+                        <input id="pickup_start_at" type="datetime-local" name="pickup_start_at" value="{{ old('pickup_start_at') }}" required>
+                        <p class="vendor-field-help">Set when this food is ready for a consumer to collect.</p>
+                        @if ($errors->has('pickup_start_at'))
+                            <p class="vendor-field-error">{{ $errors->first('pickup_start_at') }}</p>
+                        @endif
+                    </div>
+
+                    <div class="vendor-field">
+                        <label for="original_price">Original price (RM)</label>
+                        <input id="original_price" type="number" name="original_price" min="0" step="0.01" value="{{ old('original_price') }}" required>
+                        @if ($errors->has('original_price'))
+                            <p class="vendor-field-error">{{ $errors->first('original_price') }}</p>
+                        @endif
+                    </div>
+
+                    <div class="vendor-field">
                         <label for="expiry_time">Pickup deadline</label>
                         <input id="expiry_time" type="datetime-local" name="expiry_time" value="{{ old('expiry_time') }}" required>
                         <p class="vendor-field-help">Set the last date and time a consumer may collect this food.</p>
@@ -72,14 +89,6 @@
                         <input id="discounted_price" type="number" name="discounted_price" min="0" step="0.01" value="{{ old('discounted_price') }}" required>
                         @if ($errors->has('discounted_price'))
                             <p class="vendor-field-error">{{ $errors->first('discounted_price') }}</p>
-                        @endif
-                    </div>
-
-                    <div class="vendor-field">
-                        <label for="original_price">Original price (RM)</label>
-                        <input id="original_price" type="number" name="original_price" min="0" step="0.01" value="{{ old('original_price') }}" required>
-                        @if ($errors->has('original_price'))
-                            <p class="vendor-field-error">{{ $errors->first('original_price') }}</p>
                         @endif
                     </div>
                 </div>

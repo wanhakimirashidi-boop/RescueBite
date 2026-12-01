@@ -81,6 +81,9 @@
                             <div class="vendor-listing-information">
                                 <span>Quantity: {{ $foodListing->quantity }}</span>
                                 <span>Reservations: {{ $foodListing->reservations_count }}</span>
+                                @if ($foodListing->pickup_start_at)
+                                    <span>Ready from: {{ $foodListing->pickup_start_at->format('d M Y, g:i A') }}</span>
+                                @endif
                                 <span>Pickup deadline: {{ $foodListing->expiry_time->format('d M Y, g:i A') }}</span>
                             </div>
                             <div class="vendor-listing-actions">
