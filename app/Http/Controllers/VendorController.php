@@ -64,8 +64,9 @@ class VendorController extends Controller
             'quantity' => ['required', 'integer', 'min:1'],
             'discounted_price' => ['required', 'numeric', 'min:0'],
             'original_price' => ['required', 'numeric', 'gte:discounted_price'],
-            'pickup_start_at' => ['required', 'date', 'after:now', 'before:expiry_time'],   // for when consumer should pickup surplus issue
-            'expiry_time' => ['required', 'date', 'after:now'],
+            'pickup_start_at' => ['required', 'date', 'after:now', 'before:expiry_time'],   // for when when consumer can start pickup
+            'expiry_time' => ['required', 'date', 'after:now'],                             // for when consumer must pickup by this time
+            'food_expiry_at' => ['nullable', 'date', 'after_or_equal:expiry_time'],         // actual food expiry
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -78,25 +79,20 @@ class VendorController extends Controller
 
         $pickupStartTime = Carbon::parse($validated['pickup_start_at']);
         $pickupDeadline = Carbon::parse($validated['expiry_time']);
-
-        if ($pickupStartTime->toDateString() !== $pickupDeadline->toDateString()) {
-            return back()->withInput()->withErrors([
-                'pickup_start_at' => 'The pickup start time and pickup deadline must be on the same day.',
-            ]);
-        }
-
         $outletOpeningTime = Carbon::parse($pickupStartTime->format('Y-m-d') . ' ' . $vendorOutlet->opening_time);
-        $outletClosingTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
+        $outletClosingTime = Carbon::parse($pickupStartTime->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
+        $deadlineDayOpeningTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->opening_time);
+        $deadlineDayClosingTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
 
-        if ($pickupStartTime->lessThan($outletOpeningTime)) {
+        if ($pickupStartTime->lessThan($outletOpeningTime) || $pickupStartTime->greaterThan($outletClosingTime)) {
             return back()->withInput()->withErrors([
-                'pickup_start_at' => 'The pickup start time must be at or after your outlet opening time.',
+                'pickup_start_at' => 'The pickup start time must be during your outlet opening hours.',
             ]);
         }
 
-        if ($pickupDeadline->greaterThan($outletClosingTime)) {
+        if ($pickupDeadline->lessThan($deadlineDayOpeningTime) || $pickupDeadline->greaterThan($deadlineDayClosingTime)) {
             return back()->withInput()->withErrors([
-                'expiry_time' => 'The pickup deadline must be at or before your outlet closing time.',
+                'expiry_time' => 'The pickup deadline must be during your outlet opening hours.',
             ]);
         }
 

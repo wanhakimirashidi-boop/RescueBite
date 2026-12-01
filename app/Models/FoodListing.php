@@ -19,6 +19,7 @@ class FoodListing extends Model
         'discounted_price',
         'original_price',
         'expiry_time',
+        'food_expiry_at',
         'pickup_start_at',
         'image_path',
         'status',
@@ -28,6 +29,7 @@ class FoodListing extends Model
         'discounted_price' => 'decimal:2',
         'original_price' => 'decimal:2',
         'expiry_time' => 'datetime',
+        'food_expiry_at' => 'datetime',
         'pickup_start_at' => 'datetime',
     ];
 

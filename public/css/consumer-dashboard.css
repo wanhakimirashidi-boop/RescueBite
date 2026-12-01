@@ -287,9 +287,21 @@
     margin-bottom: 13px;
 }
 
-.food-details div {
+.food-pickup-window {
     display: grid;
     gap: 4px;
+}
+
+.food-detail-label {
+    color: #24332c;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.food-quantity {
+    align-self: end;
+    white-space: nowrap;
 }
 
 .consumer-price {

@@ -88,6 +88,9 @@
                                     <span>Ready from: {{ $foodListing->pickup_start_at->format('d M Y, g:i A') }}</span>
                                 @endif
                                 <span>Pickup deadline: {{ $foodListing->expiry_time->format('d M Y, g:i A') }}</span>
+                                @if ($foodListing->food_expiry_at)
+                                    <span>Food expiry: {{ $foodListing->food_expiry_at->format('d M Y, g:i A') }}</span>
+                                @endif
                             </div>
                             <div class="vendor-listing-actions">
                                 <a class="vendor-edit-image-button" href="{{ route('vendor.food-listings.image.edit', $foodListing) }}">Edit image</a>

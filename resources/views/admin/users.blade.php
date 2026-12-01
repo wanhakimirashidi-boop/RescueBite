@@ -167,10 +167,14 @@
                                                     <form class="admin-outlet-hours-form" method="POST" action="{{ route('admin.vendor-outlets.hours.update', $user->vendorOutlet) }}">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <label class="screen-reader-only" for="opening_time_{{ $user->vendorOutlet->id }}">Outlet opening time</label>
-                                                        <input id="opening_time_{{ $user->vendorOutlet->id }}" type="time" name="opening_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->opening_time, 'H:i') }}" required>
-                                                        <label class="screen-reader-only" for="closing_time_{{ $user->vendorOutlet->id }}">Outlet closing time</label>
-                                                        <input id="closing_time_{{ $user->vendorOutlet->id }}" type="time" name="closing_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->closing_time, 'H:i') }}" required>
+                                                        <div class="admin-outlet-time-field">
+                                                            <label for="opening_time_{{ $user->vendorOutlet->id }}">Opening</label>
+                                                            <input id="opening_time_{{ $user->vendorOutlet->id }}" type="time" name="opening_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->opening_time, 'H:i') }}" required>
+                                                        </div>
+                                                        <div class="admin-outlet-time-field">
+                                                            <label for="closing_time_{{ $user->vendorOutlet->id }}">Closing</label>
+                                                            <input id="closing_time_{{ $user->vendorOutlet->id }}" type="time" name="closing_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->closing_time, 'H:i') }}" required>
+                                                        </div>
                                                         <button class="admin-action-button admin-action-vendor" type="submit">Save hours</button>
                                                     </form>
                                                     <form method="POST" action="{{ route('admin.users.revoke-vendor', $user) }}" onsubmit="return confirm('Revoke vendor access and revert this account back to consumer?');">
