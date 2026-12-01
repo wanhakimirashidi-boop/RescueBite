@@ -23,9 +23,16 @@ class ConsumerController extends Controller
         // Reads the selected vendor outlet ID and category from the dashboard filter links.
         $selectedVendorOutletId = request('outlet');
         $selectedCategory = request('category');
+        $selectedPickupFilter = request('pickup');
+
+        if ($selectedPickupFilter !== 'today') {
+            $selectedPickupFilter = null;
+        }
 
         $foodListingQuery = $this->getAvailableFoodListingQuery()
             ->with('vendorOutlet');
+
+        $this->filterFoodListingsByPickupDate($foodListingQuery, $selectedPickupFilter);
 
         if ($selectedVendorOutletId) {
             $foodListingQuery->where('vendor_outlet_id', $selectedVendorOutletId);
@@ -36,8 +43,10 @@ class ConsumerController extends Controller
         }
 
         $foodListings = $foodListingQuery
+            ->orderBy('pickup_start_at')
             ->orderBy('expiry_time')
-            ->get();
+            ->paginate(16)
+            ->withQueryString();
 
         // Supplies the vendor buttons from the vendor_outlets table.
         $vendorOutlets = VendorOutlet::orderBy('outlet_name')->get();
@@ -57,6 +66,8 @@ class ConsumerController extends Controller
         // Supplies category buttons only from food that is currently available to reserve.
         $categoryQuery = $this->getAvailableFoodListingQuery();
 
+        $this->filterFoodListingsByPickupDate($categoryQuery, $selectedPickupFilter);
+
         if ($selectedVendorOutletId) {
             $categoryQuery->where('vendor_outlet_id', $selectedVendorOutletId);
         }
@@ -75,6 +86,7 @@ class ConsumerController extends Controller
             'categories' => $categories,
             'selectedVendorOutletId' => $selectedVendorOutletId,
             'selectedCategory' => $selectedCategory,
+            'selectedPickupFilter' => $selectedPickupFilter,
         ]);  // dashboard.blade
     }
 
@@ -194,5 +206,13 @@ class ConsumerController extends Controller
         return FoodListing::where('status', 'active')
             ->where('quantity', '>', 0)
             ->where('expiry_time', '>', now());
+    }
+
+    // Applies the dashboard pickup date filter to both the listing and category queries.
+    private function filterFoodListingsByPickupDate($foodListingQuery, $selectedPickupFilter)
+    {
+        if ($selectedPickupFilter === 'today') {
+            $foodListingQuery->whereDate('pickup_start_at', today());
+        }
     }
 }

@@ -19,16 +19,16 @@
         <div class="container">
             <nav class="filter-list" aria-label="Filter food by vendor outlet">
                 @if ($selectedVendorOutletId)
-                    <a class="filter-button" href="{{ route('dashboard', ['category' => $selectedCategory]) }}">All outlets</a>
+                    <a class="filter-button" href="{{ route('dashboard', ['category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
                 @else
-                    <a class="filter-button filter-button-active" href="{{ route('dashboard', ['category' => $selectedCategory]) }}">All outlets</a>
+                    <a class="filter-button filter-button-active" href="{{ route('dashboard', ['category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
                 @endif
 
                 @foreach ($primaryVendorOutlets as $vendorOutlet)
                     @if ($selectedVendorOutletId == $vendorOutlet->id)
-                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                     @else
-                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                     @endif
                 @endforeach
 
@@ -42,9 +42,9 @@
                             <div class="vendor-filter-more-panel">
                                 @foreach ($additionalVendorOutlets as $vendorOutlet)
                                     @if ($selectedVendorOutletId == $vendorOutlet->id)
-                                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                                     @else
-                                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                                     @endif
                                 @endforeach
                             </div>
@@ -64,17 +64,23 @@
             </div>
 
             <nav class="category-list" aria-label="Filter food by category">
-                @if ($selectedCategory)
-                    <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId]) }}">All categories</a>
+                @if ($selectedPickupFilter === 'today')
+                    <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $selectedCategory]) }}">Eat Today</a>
                 @else
-                    <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId]) }}">All categories</a>
+                    <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $selectedCategory, 'pickup' => 'today']) }}">Eat Today</a>
+                @endif
+
+                @if ($selectedCategory)
+                    <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
+                @else
+                    <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
                 @endif
 
                 @foreach ($categories as $category)
                     @if ($selectedCategory === $category)
-                        <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category]) }}">{{ $category }}</a>
+                        <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
                     @else
-                        <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category]) }}">{{ $category }}</a>
+                        <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
                     @endif
                 @endforeach
             </nav>
@@ -97,9 +103,9 @@
                             <p class="food-location">{{ $foodListing->vendorOutlet->outlet_location }}</p>
                             <div class="food-details">
                                 <div class="food-pickup-window">
-                                    <span class="food-detail-label">Pickup window</span>
+                                    <span class="food-detail-label">Pickup Between</span>
                                     @if ($foodListing->pickup_start_at)
-                                        <span>{{ $foodListing->pickup_start_at->format('d M, g:i A') }} to {{ $foodListing->expiry_time->format('d M, g:i A') }}</span>
+                                        <span>{{ $foodListing->pickup_start_at->format('d M, g:i A') }} - {{ $foodListing->expiry_time->format('d M, g:i A') }}</span>
                                     @else
                                         <span>Pick up by {{ $foodListing->expiry_time->format('d M, g:i A') }}</span>
                                     @endif
@@ -114,6 +120,30 @@
                     <p class="dashboard-note">There are no active food listings right now. Please check again later.</p>
                 @endforelse
             </div>
+
+            @if ($foodListings->hasPages())
+                <nav class="consumer-pagination" aria-label="Food listing pages">
+                    @if ($foodListings->onFirstPage())
+                        <span class="consumer-pagination-button consumer-pagination-disabled">Previous</span>
+                    @else
+                        <a class="consumer-pagination-button" href="{{ $foodListings->previousPageUrl() }}">Previous</a>
+                    @endif
+
+                    @for ($pageNumber = 1; $pageNumber <= $foodListings->lastPage(); $pageNumber++)
+                        @if ($pageNumber === $foodListings->currentPage())
+                            <span class="consumer-pagination-page consumer-pagination-current">{{ $pageNumber }}</span>
+                        @else
+                            <a class="consumer-pagination-page" href="{{ $foodListings->url($pageNumber) }}">{{ $pageNumber }}</a>
+                        @endif
+                    @endfor
+
+                    @if ($foodListings->hasMorePages())
+                        <a class="consumer-pagination-button" href="{{ $foodListings->nextPageUrl() }}">Next</a>
+                    @else
+                        <span class="consumer-pagination-button consumer-pagination-disabled">Next</span>
+                    @endif
+                </nav>
+            @endif
         </div>
     </section>
 @endsection
