@@ -675,13 +675,13 @@
     font-size: 12px;
 }
 
-.admin-closing-time-form {
+.admin-outlet-hours-form {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.admin-closing-time-form input {
+.admin-outlet-hours-form input {
     min-height: 32px;
     padding: 0 7px;
     border: 1px solid #b9c8c0;

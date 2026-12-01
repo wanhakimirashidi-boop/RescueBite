@@ -151,7 +151,8 @@ class AdminUserController extends Controller
             'outlet_name' => ['required', 'string', 'max:255', 'unique:vendor_outlets,outlet_name'],
             'outlet_location' => ['required', 'string', 'in:UPTEN,IOI City Mall,Bandar Baru Bangi,Seri Kembangan,Putrajaya,Others'],
             'custom_outlet_location' => ['nullable', 'string', 'max:255', 'required_if:outlet_location,Others'],
-            'closing_time' => ['required', 'date_format:H:i'], // outlet closing time so consumer cant come after closing hours
+            'opening_time' => ['required', 'date_format:H:i', 'before:closing_time'],
+            'closing_time' => ['required', 'date_format:H:i', 'after:opening_time'], // outlet closing time so consumer cant come after closing hours
         ]);
 
         $finalOutletLocation = $validated['outlet_location'];
@@ -182,6 +183,7 @@ class AdminUserController extends Controller
             'user_id' => $selectedUser->id,
             'outlet_name' => $validated['outlet_name'],
             'outlet_location' => $finalOutletLocation,
+            'opening_time' => $validated['opening_time'],
             'closing_time' => $validated['closing_time'],
         ]);
 
@@ -191,19 +193,21 @@ class AdminUserController extends Controller
     }
 
     // This function is called when admin clicks "Update Closing Time" button on a vendor row in admin/users.blade, referring to web.php PATCH (/admin/users/{vendorOutlet}/update-closing-time)
-    // Updates the closing time for one existing vendor outlet from admin/users.blade
-    public function updateOutletClosingTime(Request $request, VendorOutlet $vendorOutlet)
+    // Updates the closing time & opening time for one existing vendor outlet from admin/users.blade || so the outlet hours can validate food pickup times
+    public function updateOutletHours(Request $request, VendorOutlet $vendorOutlet)
     {
         $validated = $request->validate([
-            'closing_time' => ['required', 'date_format:H:i'],
+            'opening_time' => ['required', 'date_format:H:i', 'before:closing_time'],
+            'closing_time' => ['required', 'date_format:H:i', 'after:opening_time'],
         ]);
 
         $vendorOutlet->update([
+            'opening_time' => $validated['opening_time'],
             'closing_time' => $validated['closing_time'],
         ]);
 
         return redirect()->route('admin.users')
-            ->with('success', 'Closing time updated for ' . $vendorOutlet->outlet_name . '.');
+            ->with('success', 'Outlet hours updated for ' . $vendorOutlet->outlet_name . '.');
     }
 
     // this function is called when admin clicks "Revoke" button on a vendor row in admin/users.blade, referring to web.php PATCH (/admin/users/{user}/revoke-vendor)

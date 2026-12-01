@@ -130,10 +130,10 @@
                                         {{-- if user is a vendor, display their outlet information. Else skip --}}
                                         @if ($user->vendorOutlet)
                                             <span class="admin-user-outlet">{{ $user->vendorOutlet->outlet_name }} ({{ $user->vendorOutlet->outlet_location }})</span>
-                                            @if ($user->vendorOutlet->closing_time)
-                                                <span class="admin-user-outlet">Closes at {{ $user->vendorOutlet->formatClosingTime('g:i A') }}</span>
+                                            @if ($user->vendorOutlet->opening_time && $user->vendorOutlet->closing_time)
+                                                <span class="admin-user-outlet">Open {{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->opening_time, 'g:i A') }} to {{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->closing_time, 'g:i A') }}</span>
                                             @else
-                                                <span class="admin-user-outlet">Closing time not set</span>
+                                                <span class="admin-user-outlet">Outlet hours not set</span>
                                             @endif
                                         @endif
                                     </td>
@@ -164,12 +164,14 @@
                                                 @endif
 
                                                 @if ($user->role === 'vendor')
-                                                    <form class="admin-closing-time-form" method="POST" action="{{ route('admin.vendor-outlets.closing-time.update', $user->vendorOutlet) }}">
+                                                    <form class="admin-outlet-hours-form" method="POST" action="{{ route('admin.vendor-outlets.hours.update', $user->vendorOutlet) }}">
                                                         @csrf
                                                         @method('PATCH')
+                                                        <label class="screen-reader-only" for="opening_time_{{ $user->vendorOutlet->id }}">Outlet opening time</label>
+                                                        <input id="opening_time_{{ $user->vendorOutlet->id }}" type="time" name="opening_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->opening_time, 'H:i') }}" required>
                                                         <label class="screen-reader-only" for="closing_time_{{ $user->vendorOutlet->id }}">Outlet closing time</label>
-                                                        <input id="closing_time_{{ $user->vendorOutlet->id }}" type="time" name="closing_time" value="{{ $user->vendorOutlet->formatClosingTime('H:i') }}" required>
-                                                        <button class="admin-action-button admin-action-vendor" type="submit">Save closing time</button>
+                                                        <input id="closing_time_{{ $user->vendorOutlet->id }}" type="time" name="closing_time" value="{{ $user->vendorOutlet->formatOutletTime($user->vendorOutlet->closing_time, 'H:i') }}" required>
+                                                        <button class="admin-action-button admin-action-vendor" type="submit">Save hours</button>
                                                     </form>
                                                     <form method="POST" action="{{ route('admin.users.revoke-vendor', $user) }}" onsubmit="return confirm('Revoke vendor access and revert this account back to consumer?');">
                                                         @csrf
@@ -247,6 +249,14 @@
                             </select>
                             @if ($errors->has('outlet_location'))
                                 <p class="admin-field-error">{{ $errors->first('outlet_location') }}</p>
+                            @endif
+                        </div>
+
+                        <div class="admin-form-field">
+                            <label for="opening_time">Outlet opening time</label>
+                            <input id="opening_time" type="time" name="opening_time" value="{{ old('opening_time') }}" required>
+                            @if ($errors->has('opening_time'))
+                                <p class="admin-field-error">{{ $errors->first('opening_time') }}</p>
                             @endif
                         </div>
 

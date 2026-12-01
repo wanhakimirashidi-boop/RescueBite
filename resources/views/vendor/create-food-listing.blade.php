@@ -19,8 +19,8 @@
                 <div>
                     <p class="eyebrow">New food listing</p>
                     <h2>Food details</h2>
-                    @if ($vendorOutlet->closing_time)
-                        <p class="vendor-outlet-closing-time">Outlet closes at {{ $vendorOutlet->formatClosingTime('g:i A') }}</p>
+                    @if ($vendorOutlet->opening_time && $vendorOutlet->closing_time)
+                        <p class="vendor-outlet-closing-time">Outlet hours: {{ $vendorOutlet->formatOutletTime($vendorOutlet->opening_time, 'g:i A') }} to {{ $vendorOutlet->formatOutletTime($vendorOutlet->closing_time, 'g:i A') }}</p>
                     @endif
                 </div>
                 <a class="vendor-back-link" href="{{ route('vendor.dashboard') }}">Back to inventory</a>

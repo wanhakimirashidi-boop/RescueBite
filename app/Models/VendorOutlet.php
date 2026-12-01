@@ -15,6 +15,7 @@ class VendorOutlet extends Model
         'user_id',
         'outlet_name',
         'outlet_location',
+        'opening_time',
         'closing_time',
     ];
 
@@ -28,13 +29,13 @@ class VendorOutlet extends Model
         return $this->hasMany(FoodListing::class);
     }
 
-    // Changes the stored 24-hour closing time into a readable time for Blade pages
-    public function formatClosingTime($format)
+    // Changes a stored 24-hour outlet time into a readable time for Blade pages
+    public function formatOutletTime($outletTime, $format)
     {
-        if (!$this->closing_time) {
+        if (!$outletTime) {
             return '';
         }
 
-        return date($format, strtotime($this->closing_time));
+        return date($format, strtotime($outletTime));
     }
 }

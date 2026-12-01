@@ -101,10 +101,10 @@ Route::post('/admin/users/grant-vendor', [AdminUserController::class, 'grantVend
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.users.grant-vendor');
 
-// Admin route - Update an existing vendor outlet closing time
-Route::patch('/admin/vendor-outlets/{vendorOutlet}/closing-time', [AdminUserController::class, 'updateOutletClosingTime'])
+// Admin route - Update an existing vendor outlet opening and closing times
+Route::patch('/admin/vendor-outlets/{vendorOutlet}/hours', [AdminUserController::class, 'updateOutletHours'])
     ->middleware(['auth', 'verified', 'role:admin'])
-    ->name('admin.vendor-outlets.closing-time.update');
+    ->name('admin.vendor-outlets.hours.update');
 
 // Admin routes - Revoke vendor access and revert user back to consumer
 Route::patch('/admin/users/{user}/revoke-vendor', [AdminUserController::class, 'revokeVendorAccess'])

@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
         ], [
             'outlet_name' => 'Ros Cinta,',
             'outlet_location' => 'UPTEN',
+            'opening_time' => '08:00',
             'closing_time' => '22:00',
         ]);
 

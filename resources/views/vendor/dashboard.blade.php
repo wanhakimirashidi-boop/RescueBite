@@ -12,8 +12,8 @@
             <p class="eyebrow">Vendor workspace</p>
             <h1>Vendor <span>Panel</span></h1>
             <p>Manage today&apos;s surplus food and prepare orders for collection.</p>
-            @if ($vendorOutlet->closing_time)
-                <p class="vendor-outlet-closing-time">Outlet closes at {{ $vendorOutlet->formatClosingTime('g:i A') }}</p>
+            @if ($vendorOutlet->opening_time && $vendorOutlet->closing_time)
+                <p class="vendor-outlet-closing-time">Outlet hours: {{ $vendorOutlet->formatOutletTime($vendorOutlet->opening_time, 'g:i A') }} to {{ $vendorOutlet->formatOutletTime($vendorOutlet->closing_time, 'g:i A') }}</p>
             @endif
             {{-- &apos; is apostraphe (') --}}
         </div>

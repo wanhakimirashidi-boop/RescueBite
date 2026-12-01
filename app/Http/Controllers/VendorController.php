@@ -72,12 +72,27 @@ class VendorController extends Controller
         // Check if the pickup deadline is before the outlet closing time
         $vendorOutlet = auth()->user()->vendorOutlet;
 
-        if (!$vendorOutlet->closing_time) {
-            return back()->withInput()->with('error', 'Your outlet closing time has not been set. Please ask an administrator to update your outlet details.');
+        if (!$vendorOutlet->opening_time || !$vendorOutlet->closing_time) {
+            return back()->withInput()->with('error', 'Your outlet opening and closing times have not been set. Please ask an administrator to update your outlet details.');
         }
 
+        $pickupStartTime = Carbon::parse($validated['pickup_start_at']);
         $pickupDeadline = Carbon::parse($validated['expiry_time']);
+
+        if ($pickupStartTime->toDateString() !== $pickupDeadline->toDateString()) {
+            return back()->withInput()->withErrors([
+                'pickup_start_at' => 'The pickup start time and pickup deadline must be on the same day.',
+            ]);
+        }
+
+        $outletOpeningTime = Carbon::parse($pickupStartTime->format('Y-m-d') . ' ' . $vendorOutlet->opening_time);
         $outletClosingTime = Carbon::parse($pickupDeadline->format('Y-m-d') . ' ' . $vendorOutlet->closing_time);
+
+        if ($pickupStartTime->lessThan($outletOpeningTime)) {
+            return back()->withInput()->withErrors([
+                'pickup_start_at' => 'The pickup start time must be at or after your outlet opening time.',
+            ]);
+        }
 
         if ($pickupDeadline->greaterThan($outletClosingTime)) {
             return back()->withInput()->withErrors([
