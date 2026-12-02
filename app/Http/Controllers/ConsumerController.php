@@ -51,7 +51,7 @@ class ConsumerController extends Controller
         // Supplies the vendor buttons from the vendor_outlets table.
         $vendorOutlets = VendorOutlet::orderBy('outlet_name')->get();
 
-        // Keeps the main filter row compact when many vendor outlets are registered.
+        // take only 6 vendor outlets on consumer homepage header
         $primaryVendorOutlets = $vendorOutlets->take(6);
         $additionalVendorOutlets = $vendorOutlets->skip(6);
         $selectedAdditionalVendorOutlet = null;
