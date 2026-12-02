@@ -94,9 +94,35 @@
 
 .vendor-filter {
     padding: 15px 0;
-    background: #0F1E19;
+    background: #0f1e19;
     border-bottom: 1px solid #39433f;
     box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.12);
+}
+
+.vendor-filter .filter-list {
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.vendor-filter .filter-button {
+    background: #35413d;
+}
+
+.vendor-filter .filter-button:hover {
+    border-color: #8ca39a;
+    background: #4b5b55;
+}
+
+.vendor-filter .filter-button-active {
+    border-color: #48d776;
+    background: #168b46;
+    box-shadow: 0 4px 10px rgba(9, 113, 53, 0.35);
+}
+
+.vendor-filter .filter-button-active:hover {
+    border-color: #53e78a;
+    background: #0d7a39;
 }
 
 .filter-list,

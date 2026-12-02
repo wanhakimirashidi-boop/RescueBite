@@ -52,8 +52,8 @@ class ConsumerController extends Controller
         $vendorOutlets = VendorOutlet::orderBy('outlet_name')->get();
 
         // Keeps the main filter row compact when many vendor outlets are registered.
-        $primaryVendorOutlets = $vendorOutlets->take(8);
-        $additionalVendorOutlets = $vendorOutlets->skip(8);
+        $primaryVendorOutlets = $vendorOutlets->take(6);
+        $additionalVendorOutlets = $vendorOutlets->skip(6);
         $selectedAdditionalVendorOutlet = null;
 
         foreach ($additionalVendorOutlets as $additionalVendorOutlet) {
