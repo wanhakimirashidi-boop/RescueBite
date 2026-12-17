@@ -10,8 +10,8 @@ class FoodListingExpiryService
     // Marks passed active listings and their unclaimed reservations as expired
     public function expirePastDueRecords()
     {
-        // find active listings where expiry has passed, then change its status
-        $expiredFoodListingCount = FoodListing::where('status', 'active')
+        // find active listings where expiry has passed, then change its status || withTrashed = include soft delete
+        $expiredFoodListingCount = FoodListing::withTrashed()->where('status', 'active')
             ->where('expiry_time', '<=', now())
             ->update([
                 'status' => 'expired',

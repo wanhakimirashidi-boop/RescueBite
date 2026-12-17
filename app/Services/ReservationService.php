@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FoodListing;
 use App\Models\Reservation;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class ReservationService
 {
@@ -19,7 +20,7 @@ class ReservationService
             return false;
         }
 
-        if ($foodListing->expiry_time->isPast()) {
+        if ($foodListing->expiry_time->lessThanOrEqualTo(now())) {
             return false;
         }
 
@@ -29,16 +30,24 @@ class ReservationService
     // Creates a reservation, makes a pickup code, and reduces the available food quantity
     public function createReservation($consumerId, FoodListing $foodListing)
     {
-        $reservation = Reservation::create([
-            'consumer_id' => $consumerId,
-            'food_listing_id' => $foodListing->id,
-            'verify_code' => $this->generateVerifyCode(),
-            'status' => 'reserved',
-        ]);
+        return DB::transaction(function () use ($consumerId, $foodListing) {
+            $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->first();
 
-        $foodListing->decrement('quantity');
+            if (!$lockedListing || !$this->isFoodListingAvailable($lockedListing)) {
+                return null;
+            }
 
-        return $reservation;
+            $reservation = Reservation::create([
+                'consumer_id' => $consumerId,
+                'food_listing_id' => $lockedListing->id,
+                'verify_code' => $this->generateVerifyCode(),
+                'status' => 'reserved',
+            ]);
+
+            $lockedListing->decrement('quantity');
+
+            return $reservation;
+        });
     }
 
     // Creates short pickup code thats different from other codes

@@ -156,7 +156,7 @@ class AdminReportController extends Controller
         $outletBreakdown = [];
 
         foreach ($outlets as $outlet) {
-            $outletListingIds = $outlet->foodListings()->pluck('id');
+            $outletListingIds = $outlet->foodListings()->withTrashed()->pluck('id');    // withTrashed = include soft delete
 
             // 1. Claimed reservations for this outlet within the selected dates
             $claimedQuery = Reservation::with('foodListing')
@@ -168,20 +168,24 @@ class AdminReportController extends Controller
                 ->where('status', 'expired');
 
             // 3. Expired unsold food listings for this outlet
-            $expiredListingQuery = FoodListing::where('vendor_outlet_id', $outlet->id)
+            $expiredListingQuery = FoodListing::withTrashed()->where('vendor_outlet_id', $outlet->id)
                 ->where('status', 'expired');
 
             if ($fromDate) {
                 $startOfRange = Carbon::parse($fromDate)->startOfDay();
                 $claimedQuery->where('claimed_at', '>=', $startOfRange);
-                $expiredReservationQuery->where('updated_at', '>=', $startOfRange);
+                $expiredReservationQuery->whereHas('foodListing', function ($query) use ($startOfRange) {
+                    $query->where('expiry_time', '>=', $startOfRange);
+                });
                 $expiredListingQuery->where('expiry_time', '>=', $startOfRange);
             }
 
             if ($toDate) {
                 $endOfRange = Carbon::parse($toDate)->endOfDay();
                 $claimedQuery->where('claimed_at', '<=', $endOfRange);
-                $expiredReservationQuery->where('updated_at', '<=', $endOfRange);
+                $expiredReservationQuery->whereHas('foodListing', function ($query) use ($endOfRange) {
+                    $query->where('expiry_time', '<=', $endOfRange);
+                });
                 $expiredListingQuery->where('expiry_time', '<=', $endOfRange);
             }
 

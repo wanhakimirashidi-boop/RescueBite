@@ -114,6 +114,10 @@ class ConsumerController extends Controller
 
         $reservation = $this->reservationService->createReservation(auth()->id(), $foodListing);
 
+        if (!$reservation) {
+            return redirect()->route('dashboard')->with('error', 'This food listing is no longer available.');
+        }
+
         return redirect()->route('consumer.rescues')->with('success', 'Food reserved successfully. Your pickup code is ' . $reservation->verify_code . '.');
     }
 

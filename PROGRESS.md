@@ -70,6 +70,15 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 
 - `FoodListingExpiryService` and `food-listings:expire` expire active listings whose pickup deadline has passed.
 - The command is scheduled in `routes/console.php`; local or production scheduling must be running for automatic expiry.
+- Archived listings and their unclaimed reservations are also processed by the expiry command.
+
+### Phase 1 Reliability
+
+- Users and food listings use soft deletion to preserve reservation relationships and listing images. Deleting a vendor account also archives its listings; the outlet remains for history and reports. The `2026_12_18_000001` migration adds `deleted_at` to both tables.
+- Reservation creation locks the listing in a transaction, checks availability again, and decrements stock with the reservation. Zero-quantity listings are excluded from browsing and reservation.
+- Pickup-code claims require a deadline later than the claim time. Expired reservation reports use the listing pickup deadline, including archived listings.
+- Focused feature tests cover history, final stock, late claims, expiry and report dates. They pass with the SQLite extension enabled for the test process. A simultaneous MySQL concurrency test remains to be performed; SQLite does not verify MySQL row locking.
+- For the FYP demo, run `php artisan schedule:work`. `php artisan schedule:list` shows the every-minute expiry schedule; `php artisan food-listings:expire` runs it once manually. But owner mentioned to NOT write this without informing owner first.
 
 ## Important Files And Flow
 
@@ -117,12 +126,7 @@ php artisan db:seed --class=AdminReportTestDataSeeder
 
 ### Priority 1: Core Reliability And Accurate Reports
 
-- Preserve reservation history when food listings or users are deleted.
-- Reject verification-code claims after the listing pickup deadline.
-- Prevent concurrent over-booking of the final available quantity with a database transaction and row lock.
-- Use each listing's pickup deadline when Admin Reports filter expired reservations.
-- Confirm listings become unavailable when quantity reaches zero.
-- Keep the expiry scheduler running during demonstrations.
+- Implementation and focused tests are in place; verify simultaneous reservations against MySQL and keep the expiry scheduler running during demonstrations.
 
 ### Priority 2: FYP Differentiators
 

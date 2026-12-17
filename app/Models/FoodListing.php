@@ -4,12 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FoodListing extends Model
 {
-    use HasFactory;
+    // SoftDeletes allow marking it as delete instead of permanently delete it from DB
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'vendor_outlet_id',

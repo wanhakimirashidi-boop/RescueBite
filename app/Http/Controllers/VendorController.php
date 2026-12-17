@@ -180,10 +180,6 @@ class VendorController extends Controller
 
         $this->ensureFoodListingBelongsToVendor($foodListing, $vendorOutlet->id);
 
-        if ($foodListing->image_path) {
-            Storage::disk('public')->delete($foodListing->image_path);
-        }
-
         $foodListing->delete();
 
         return redirect()->route('vendor.dashboard')->with('success', 'Food listing deleted successfully.');
@@ -221,10 +217,20 @@ class VendorController extends Controller
             return back()->withInput()->with('error', 'This code is invalid, already claimed, or belongs to another outlet.');
         }
 
-        $reservation->update([
-            'status' => 'claimed',
-            'claimed_at' => now(),
-        ]);
+        $claimedCount = Reservation::whereKey($reservation->id)
+            ->where('status', 'reserved')
+            ->whereHas('foodListing', function ($query) use ($vendorOutlet) {
+                $query->where('vendor_outlet_id', $vendorOutlet->id)
+                    ->where('expiry_time', '>', now());
+            })
+            ->update([
+                'status' => 'claimed',
+                'claimed_at' => now(),
+            ]);
+
+        if (!$claimedCount) {
+            return back()->withInput()->with('error', 'This pickup code has expired or has already been claimed.');
+        }
 
         return redirect()->route('vendor.verify-code.create')
             ->with('success', 'Pickup claimed for ' . $reservation->consumer->name . ': ' . $reservation->foodListing->item_name . '.');

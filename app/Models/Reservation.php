@@ -24,12 +24,13 @@ class Reservation extends Model
 
     public function consumer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'consumer_id');
+        // withTrashed will include SoftDelete hidden data into relationships
+        return $this->belongsTo(User::class, 'consumer_id')->withTrashed();
     }
 
     public function foodListing(): BelongsTo
     {
-        return $this->belongsTo(FoodListing::class); 
+        return $this->belongsTo(FoodListing::class)->withTrashed();
     }
 
 }
