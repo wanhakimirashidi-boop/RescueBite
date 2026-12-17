@@ -6,6 +6,7 @@ use App\Models\FoodListing;
 use App\Models\Reservation;
 use App\Services\FoodListingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class VendorController extends Controller
@@ -63,11 +64,12 @@ class VendorController extends Controller
         ]);
     }
 
-    // checks the Add Surplus form (create-food-listing.blade), stores its image, saves a FoodListing record, then returns to the vendor dashboard
-    // this receives data from create-food-listing.blade.php and use the FoodListing model
+    // checks every Add Surplus form section, stores its image, saves all FoodListing records, then returns to the vendor dashboard
+    // this receives the food_listings array from create-food-listing.blade.php and uses the FoodListing model
     public function storeFoodListing(Request $request)
     {
-        $validated = $request->validate($this->getFoodListingValidationRules(true, true));
+        // getMultipleFoodListingValidationRules() reuse function from bottom of this file
+        $validated = $request->validate($this->getMultipleFoodListingValidationRules());
 
         // Check if the pickup deadline is before the outlet closing time
         $vendorOutlet = auth()->user()->vendorOutlet;
@@ -76,22 +78,40 @@ class VendorController extends Controller
             return back()->withInput()->with('error', 'Your outlet opening and closing times have not been set. Please ask an administrator to update your outlet details.');
         }
 
-        $pickupTimeErrors = $this->foodListingService->getPickupTimeErrors($vendorOutlet, $validated['pickup_start_at'], $validated['expiry_time']);
+        // if pickup_start_at is before opening_time or expiry_time is after closing_time, return error message
+        $pickupTimeErrors = [];
+
+        foreach ($validated['food_listings'] as $listingIndex => $foodListingData) {
+            $listingPickupTimeErrors = $this->foodListingService->getPickupTimeErrors(
+                $vendorOutlet,
+                $foodListingData['pickup_start_at'],
+                $foodListingData['expiry_time']
+            );
+
+            foreach ($listingPickupTimeErrors as $fieldName => $errorMessage) {
+                $pickupTimeErrors['food_listings.' . $listingIndex . '.' . $fieldName] = 'Listing ' . ($listingIndex + 1) . ': ' . $errorMessage;
+            }
+        }
 
         if (count($pickupTimeErrors) > 0) {
             return back()->withInput()->withErrors($pickupTimeErrors);
         }
 
-        $imagePath = $request->file('image')->store('food-listings', 'public');
+        // transaction = ensures that either all listings are created successfully OR none are created if error occurs
+        DB::transaction(function () use ($request, $validated, $vendorOutlet) {
+            foreach ($validated['food_listings'] as $listingIndex => $foodListingData) {
+                $imagePath = $request->file('food_listings.' . $listingIndex . '.image')->store('food-listings', 'public');
 
-        unset($validated['image']);
-        $validated['vendor_outlet_id'] = $vendorOutlet->id;
-        $validated['image_path'] = $imagePath;
-        $validated['status'] = 'active';
+                unset($foodListingData['image']);
+                $foodListingData['vendor_outlet_id'] = $vendorOutlet->id;
+                $foodListingData['image_path'] = $imagePath;
+                $foodListingData['status'] = 'active';
 
-        FoodListing::create($validated);
+                FoodListing::create($foodListingData);
+            }
+        });
 
-        return redirect()->route('vendor.dashboard')->with('success', 'Food listing added successfully.');
+        return redirect()->route('vendor.dashboard')->with('success', 'Food listings added successfully.');
     }
 
     // opens the Edit Image form for one food listing after confirming that it belongs to the logged in vendor
@@ -238,5 +258,20 @@ class VendorController extends Controller
             'food_expiry_at' => ['nullable', 'date', 'after_or_equal:expiry_time'],         // actual food expiry
             'image' => $imageRules,
         ];
+    }
+
+    // Reuses the normal listing rules for each section submitted by "Add More" form
+    private function getMultipleFoodListingValidationRules()
+    {
+        $singleListingRules = $this->getFoodListingValidationRules(true, true);
+        $multipleListingRules = [
+            'food_listings' => ['required', 'array', 'min:1', 'max:10'],
+        ];
+
+        foreach ($singleListingRules as $fieldName => $fieldRules) {
+            $multipleListingRules['food_listings.*.' . $fieldName] = $fieldRules;
+        }
+
+        return $multipleListingRules;
     }
 }

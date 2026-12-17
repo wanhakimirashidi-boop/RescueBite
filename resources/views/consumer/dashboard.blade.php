@@ -10,7 +10,7 @@
     <section class="consumer-hero">
         <div class="container consumer-hero-content">
             <p class="eyebrow">Rescue a meal today</p>
-            <h1>Good for you.<br><span>Good for Earth</span></h1>
+            <h1>Good for you<br><span>Good for Earth</span></h1>
             <p>Browse discounted surplus food from nearby outlets before it goes to waste.</p>
         </div>
     </section>

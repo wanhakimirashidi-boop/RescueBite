@@ -407,6 +407,37 @@
     background: #ffffff;
 }
 
+.vendor-listing-form-card {
+    padding: 24px 0;
+    border-bottom: 1px solid #d8e1dc;
+}
+
+.vendor-listing-form-card:first-child {
+    padding-top: 0;
+}
+
+.vendor-listing-form-card:last-child {
+    margin-bottom: 24px;
+}
+
+.vendor-listing-form-card-header,
+.vendor-form-actions {
+    display: flex;
+    align-items: center;
+}
+
+.vendor-listing-form-card-header {
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.vendor-listing-form-card-header h3 {
+    margin: 0;
+    color: #24332c;
+    font-size: 18px;
+}
+
 .vendor-form-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -468,6 +499,38 @@
     font-weight: 700;
 }
 
+.vendor-form-actions {
+    gap: 12px;
+}
+
+.vendor-add-more-button,
+.vendor-remove-listing-button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #08763b;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #08763b;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.vendor-add-more-button:hover {
+    background: #dff8e8;
+}
+
+.vendor-remove-listing-button {
+    min-height: 34px;
+    border-color: #bd3636;
+    color: #a32828;
+    font-size: 12px;
+}
+
+.vendor-remove-listing-button:hover {
+    background: #f7dddd;
+}
+
 .vendor-submit-button:hover {
     background: #8f3cf3;
 }
@@ -480,6 +543,11 @@
 
     .vendor-form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .vendor-form-actions {
+        align-items: stretch;
+        flex-direction: column;
     }
 }
 
