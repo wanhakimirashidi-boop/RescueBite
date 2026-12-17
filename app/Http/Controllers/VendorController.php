@@ -18,22 +18,27 @@ class VendorController extends Controller
         $this->foodListingService = $foodListingService;
     }
 
-    // shows the vendor inventory page using data from VendorOutlet, FoodListing, Reservation, and vendor/dashboard.blade.php
-    public function dashboard()
+    // Shows one latest-first vendor list selected by the list link in vendor/dashboard.blade.php.
+    // It uses FoodListing for active and expired listings, and Reservation for reserved and claimed pickups.
+    public function dashboard(Request $request)
     {
         $vendorOutlet = auth()->user()->vendorOutlet;   //vendorOutlet.php is from VendorOutlet model, relationship with User model
 
-        // Pagination
+        // Vendor Inventory Category
+        $currentList = $request->query('list', 'active');
+        $availableLists = ['active', 'reserved', 'claimed', 'expired'];
+
+        if (!in_array($currentList, $availableLists)) {
+            $currentList = 'active';
+        }
+
         // foodListings is from VendorOutlet.php model, relationship with FoodListing model
         $listingCount = $vendorOutlet->foodListings()->count(); // number of listing
 
-        $foodListingIds = $vendorOutlet->foodListings()->pluck('id');
-
-        $foodListings = $vendorOutlet->foodListings()   // listing that belongs to the vendor
-            ->withCount('reservations')
-            ->orderBy('expiry_time')
-            ->paginate(10)
-            ->withQueryString();
+        // Include archived listings here so past reserved and claimed pickups remain visible.
+        $foodListingIds = FoodListing::withTrashed()
+            ->where('vendor_outlet_id', $vendorOutlet->id)
+            ->pluck('id');
 
         // $totalReserved & $totalClaimed are from Reservation.php model, relationship with FoodListing model
         $totalReserved = Reservation::whereIn('food_listing_id', $foodListingIds)
@@ -44,12 +49,60 @@ class VendorController extends Controller
             ->where('status', 'claimed')
             ->count();
 
+        // For Vendor Inventory Category, show the selected list of records with pagination and sorting 
+        if ($currentList === 'reserved') {
+            $vendorRecords = Reservation::whereIn('food_listing_id', $foodListingIds)
+                ->where('status', 'reserved')
+                ->with(['consumer', 'foodListing'])
+                ->orderByDesc('created_at')
+                ->paginate(10)
+                ->withQueryString();
+            $listEyebrow = 'Customer pickup requests';
+            $listTitle = 'Reserved listings';
+            $emptyMessage = 'There are no reserved listings right now.';
+        } elseif ($currentList === 'claimed') {
+            $vendorRecords = Reservation::whereIn('food_listing_id', $foodListingIds)
+                ->where('status', 'claimed')
+                ->with(['consumer', 'foodListing'])
+                ->orderByDesc('claimed_at')
+                ->paginate(10)
+                ->withQueryString();
+            $listEyebrow = 'Completed customer pickups';
+            $listTitle = 'Claimed listings';
+            $emptyMessage = 'There are no claimed listings yet.';
+        } elseif ($currentList === 'expired') {
+            $vendorRecords = FoodListing::withTrashed()
+                ->where('vendor_outlet_id', $vendorOutlet->id)
+                ->withCount('reservations')
+                ->where('status', 'expired')
+                ->orderByDesc('expiry_time')
+                ->paginate(10)
+                ->withQueryString();
+            $listEyebrow = 'Past pickup deadlines';
+            $listTitle = 'Expired listings';
+            $emptyMessage = 'There are no expired listings yet.';
+        } else {
+            $vendorRecords = $vendorOutlet->foodListings()
+                ->withCount('reservations')
+                ->where('status', 'active')
+                ->orderByDesc('created_at')
+                ->paginate(10)
+                ->withQueryString();
+            $listEyebrow = 'Available for customers';
+            $listTitle = 'Active listings';
+            $emptyMessage = 'There are no active food listings right now.';
+        }
+
         return view('vendor.dashboard', [
             'vendorOutlet' => $vendorOutlet,
-            'foodListings' => $foodListings,
+            'vendorRecords' => $vendorRecords,
             'listingCount' => $listingCount,
             'totalReserved' => $totalReserved,
             'totalClaimed' => $totalClaimed,
+            'currentList' => $currentList,
+            'listEyebrow' => $listEyebrow,
+            'listTitle' => $listTitle,
+            'emptyMessage' => $emptyMessage,
         ]);
     }
 

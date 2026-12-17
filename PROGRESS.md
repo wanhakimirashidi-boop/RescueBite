@@ -53,7 +53,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 
 ### Vendor
 
-- Vendor dashboard shows inventory, reservations, claimed count, and paginated food listings.
+- Vendor dashboard shows inventory statistics and separates latest-first Active, Reserved, Claimed, and Expired lists. The protected dashboard route uses a `list` query value and real Eloquent pagination for each category.
 - Vendors can create, edit, delete, and preview local images for their own listings.
 - Vendors can submit up to 10 surplus listings at once through Add More.
 - Each submitted listing is validated independently for prices, pickup window, food expiry, image type, and outlet operating hours.
@@ -75,12 +75,10 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 ### Phase 1 Reliability
 
 - Users and food listings use soft deletion to preserve reservation relationships and listing images. Deleting a vendor account also archives its listings; the outlet remains for history and reports. The `2026_12_18_000001` migration adds `deleted_at` to both tables.
-- Vendors cannot delete a listing with an unclaimed reservation before its pickup deadline. Deletion and reservation creation lock the listing to prevent conflicting operations. After the deadline, deletion is allowed even if the expiry scheduler has not updated the reservation status.
-- Vendor account deletion also checks for unclaimed reservations before their pickup deadline, including reservations on archived listings; the vendor stays signed in when deletion is blocked.
+- Reservation creation and food-listing deletion lock the listing to prevent conflicting changes. A listing or vendor account cannot be deleted while it has an unclaimed reservation before its pickup deadline.
 - Reservation creation locks the listing in a transaction, checks availability again, and decrements stock with the reservation. Zero-quantity listings are excluded from browsing and reservation.
 - Pickup-code claims require a deadline later than the claim time. Expired reservation reports use the listing pickup deadline, including archived listings.
-- Focused feature tests cover history, final stock, late claims, expiry and report dates. They pass with the SQLite extension enabled for the test process. The standalone `tests/Manual/mysql_reservation_concurrency.php` check passed against a separate MySQL database: two overlapping attempts produced one reservation and zero remaining quantity. The created database `rescuebite_concurrency_c9e8f3fafdc9b13b` was retained.
-- For the FYP demo, run `php artisan schedule:work`. `php artisan schedule:list` shows the every-minute expiry schedule; `php artisan food-listings:expire` runs it once manually. But owner mentioned to NOT write this without informing owner first.
+- Focused tests cover reservation history, final stock, late claims, expiry, and report dates. They require the SQLite PHP extension in the test environment. A separate manual MySQL concurrency check is available in `tests/Manual/mysql_reservation_concurrency.php`.
 
 ## Important Files And Flow
 
@@ -103,6 +101,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 - Pickup start time.
 - Outlet opening and closing times.
 - Optional food expiry date and time.
+- Soft deletion for users and food listings.
 
 Create a new migration for future schema changes. Do not edit an already-run migration.
 
@@ -121,14 +120,13 @@ php artisan db:seed --class=AdminReportTestDataSeeder
 - Vendor outlet authentication already uses the logged-in account and outlet ID, not outlet name or location. Duplicate visible restaurant names are possible and may need an admin business-verification decision later.
 - Manual verification code entry is the current pickup method. QR pickup verification is a planned FYP enhancement after the core reliability work is complete.
 - The `verified` middleware is used on role routes while `MustVerifyEmail` is currently commented out in `User.php`. Email-verification configuration is deferred because the current FYP uses self-registered and test accounts.
-- The expiry scheduler requires `php artisan schedule:work` locally or a production cron/scheduler.
 - Before deployment, set `APP_DEBUG=false`.
 
 ## FYP Priority Roadmap
 
 ### Priority 1: Core Reliability And Accurate Reports
 
-- Core reliability implementation and focused checks, including an isolated MySQL concurrency check, are complete. The scheduler may be left stopped during the demonstration at the owner's preference; expiry statuses and reports may then be out of date.
+- Completed. For accurate listing statuses and reports during the FYP demonstration, keep the expiry scheduler running.
 
 ### Priority 2: FYP Differentiators
 
