@@ -76,6 +76,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 
 - Users and food listings use soft deletion to preserve reservation relationships and listing images. Deleting a vendor account also archives its listings; the outlet remains for history and reports. The `2026_12_18_000001` migration adds `deleted_at` to both tables.
 - Vendors cannot delete a listing with an unclaimed reservation before its pickup deadline. Deletion and reservation creation lock the listing to prevent conflicting operations. After the deadline, deletion is allowed even if the expiry scheduler has not updated the reservation status.
+- Vendor account deletion also checks for unclaimed reservations before their pickup deadline, including reservations on archived listings; the vendor stays signed in when deletion is blocked.
 - Reservation creation locks the listing in a transaction, checks availability again, and decrements stock with the reservation. Zero-quantity listings are excluded from browsing and reservation.
 - Pickup-code claims require a deadline later than the claim time. Expired reservation reports use the listing pickup deadline, including archived listings.
 - Focused feature tests cover history, final stock, late claims, expiry and report dates. They pass with the SQLite extension enabled for the test process. A simultaneous MySQL concurrency test remains to be performed; SQLite does not verify MySQL row locking.

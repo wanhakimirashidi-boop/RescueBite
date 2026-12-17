@@ -49,16 +49,43 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        Auth::logout();
-
         // soft delete consumer & vendor account and its listings
-        DB::transaction(function () use ($user) {
+        $accountDeleted = DB::transaction(function () use ($user) {
             if ($user->vendorOutlet) {
+                $foodListings = $user->vendorOutlet->foodListings()
+                    ->withTrashed()
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($foodListings as $foodListing) {
+                    $hasUnclaimedReservations = $foodListing->reservations()
+                        ->where('status', 'reserved')
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($hasUnclaimedReservations && $foodListing->expiry_time->isFuture()) {
+                        return false;
+                    }
+                }
+
                 $user->vendorOutlet->foodListings()->delete();
+
+                // check for unclaimed pickups before deleting. If pickup deadline is still in future, acc stay active
             }
 
             $user->delete();
+
+            return true;
         });
+
+        if (!$accountDeleted) {
+            return Redirect::route('profile.edit')->withErrors([
+                'account' => 'Your account cannot be deleted while you have unclaimed reservations. Please wait until they are collected or the pickup deadline passes.',
+            ], 'userDeletion');
+        }
+
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
