@@ -55,6 +55,11 @@
                 <p class="vendor-success-message">{{ session('success') }}</p>
             @endif
 
+            {{-- error message for soft delete --}}
+            @if (session('error'))
+                <p class="vendor-error-message">{{ session('error') }}</p>
+            @endif
+
             <div class="vendor-inventory-list">
                 @forelse ($foodListings as $foodListing)
                     <article class="vendor-listing-card">

@@ -172,7 +172,7 @@ class VendorController extends Controller
         return redirect()->route('vendor.dashboard')->with('success', 'Food listing updated successfully.');
     }
 
-    // delete one food listing and its stored image after confirming that the listing belongs to the logged in vendor
+    // Soft-delete the vendor listing while keeping its stored image for reservation history
     // this is called by the Delete form in vendor/dashboard.blade.php
     public function destroyFoodListing(FoodListing $foodListing)
     {
@@ -180,7 +180,27 @@ class VendorController extends Controller
 
         $this->ensureFoodListingBelongsToVendor($foodListing, $vendorOutlet->id);
 
-        $foodListing->delete();
+        // vendor cannot delete listings if status = reserve & its pickup deadline still in future
+        $listingDeleted = DB::transaction(function () use ($foodListing) {
+            $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->firstOrFail();
+
+            $hasUnclaimedReservations = $lockedListing->reservations()
+                ->where('status', 'reserved')
+                ->exists();
+
+            if ($hasUnclaimedReservations && $lockedListing->expiry_time->isFuture()) {
+                return false;
+            }
+
+            $lockedListing->delete();
+
+            return true;
+        });
+
+        if (!$listingDeleted) {
+            return redirect()->route('vendor.dashboard')
+                ->with('error', 'This listing cannot be deleted while it has unclaimed reservations. Please wait until they are collected or the pickup deadline passes.');
+        }
 
         return redirect()->route('vendor.dashboard')->with('success', 'Food listing deleted successfully.');
     }

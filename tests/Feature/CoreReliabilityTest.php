@@ -53,6 +53,42 @@ test('archived listings and consumers remain available to reservation history', 
     $this->assertDatabaseHas('reservations', ['id' => $reservation->id]);
 });
 
+test('a vendor cannot delete a listing while a pickup is unclaimed', function () {
+    $listing = createReliabilityListing(now()->addHour());
+    $consumer = User::factory()->create(['role' => 'consumer']);
+    $reservation = app(ReservationService::class)->createReservation($consumer->id, $listing);
+    $vendor = $listing->vendorOutlet->user;
+
+    $this->actingAs($vendor)->delete(route('vendor.food-listings.destroy', $listing))
+        ->assertRedirect(route('vendor.dashboard'))
+        ->assertSessionHas('error');
+    $this->assertNotSoftDeleted($listing);
+
+    $this->get(route('vendor.dashboard'))->assertSee('This listing cannot be deleted while it has unclaimed reservations.');
+    $this->post(route('vendor.verify-code.store'), ['verify_code' => $reservation->verify_code])
+        ->assertSessionHas('success');
+    $this->delete(route('vendor.food-listings.destroy', $listing))->assertSessionHas('success');
+    $this->assertSoftDeleted($listing);
+    $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'claimed']);
+});
+
+test('a vendor can delete a listing after its pickup deadline even when expiry has not run', function () {
+    $listing = createReliabilityListing(now()->subMinute());
+    $consumer = User::factory()->create(['role' => 'consumer']);
+    $reservation = Reservation::create([
+        'consumer_id' => $consumer->id,
+        'food_listing_id' => $listing->id,
+        'verify_code' => 'RB-OVERDUE',
+        'status' => 'reserved',
+    ]);
+
+    $this->actingAs($listing->vendorOutlet->user)
+        ->delete(route('vendor.food-listings.destroy', $listing))
+        ->assertSessionHas('success');
+    $this->assertSoftDeleted($listing);
+    $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'status' => 'reserved']);
+});
+
 test('pickup codes cannot be claimed at or after the deadline', function () {
     $listing = createReliabilityListing(now()->subMinute());
     $consumer = User::factory()->create(['role' => 'consumer']);
