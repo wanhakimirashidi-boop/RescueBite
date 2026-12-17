@@ -82,3 +82,11 @@
 
 - After relevant changes, run focused checks such as PHP syntax checks, `php artisan view:cache`, route checks, migration status, and `git diff --check`.
 - Do not run destructive database commands such as `migrate:fresh` unless the user explicitly requests them.
+
+## Progress Handoff
+
+- Read `PROGRESS.md` before starting work so the current system state, known risks, and remaining tasks are understood.
+- Before editing, inspect the real files relevant to the requested feature and briefly summarize the existing route -> controller -> model/service -> Blade flow. `PROGRESS.md` is a handoff map, not a replacement for checking the current code.
+- After completing and verifying a feature, update `PROGRESS.md` with the completed work, affected flow or files, database changes, and any newly found follow-up work.
+- Keep `PROGRESS.md` concise and factual. Record important system decisions, feature status, risks, and to-do work; do not add ordinary variable renames, small CSS changes, or detailed code copies.
+- Do not mark work as complete when its checks failed or when the implementation is only a UI placeholder.
