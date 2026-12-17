@@ -79,7 +79,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 - Vendor account deletion also checks for unclaimed reservations before their pickup deadline, including reservations on archived listings; the vendor stays signed in when deletion is blocked.
 - Reservation creation locks the listing in a transaction, checks availability again, and decrements stock with the reservation. Zero-quantity listings are excluded from browsing and reservation.
 - Pickup-code claims require a deadline later than the claim time. Expired reservation reports use the listing pickup deadline, including archived listings.
-- Focused feature tests cover history, final stock, late claims, expiry and report dates. They pass with the SQLite extension enabled for the test process. A simultaneous MySQL concurrency test remains to be performed; SQLite does not verify MySQL row locking.
+- Focused feature tests cover history, final stock, late claims, expiry and report dates. They pass with the SQLite extension enabled for the test process. The standalone `tests/Manual/mysql_reservation_concurrency.php` check passed against a separate MySQL database: two overlapping attempts produced one reservation and zero remaining quantity. The created database `rescuebite_concurrency_c9e8f3fafdc9b13b` was retained.
 - For the FYP demo, run `php artisan schedule:work`. `php artisan schedule:list` shows the every-minute expiry schedule; `php artisan food-listings:expire` runs it once manually. But owner mentioned to NOT write this without informing owner first.
 
 ## Important Files And Flow
@@ -128,7 +128,7 @@ php artisan db:seed --class=AdminReportTestDataSeeder
 
 ### Priority 1: Core Reliability And Accurate Reports
 
-- Implementation and focused tests are in place; verify simultaneous reservations against MySQL and keep the expiry scheduler running during demonstrations.
+- Core reliability implementation and focused checks, including an isolated MySQL concurrency check, are complete. The scheduler may be left stopped during the demonstration at the owner's preference; expiry statuses and reports may then be out of date.
 
 ### Priority 2: FYP Differentiators
 
