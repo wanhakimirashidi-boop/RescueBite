@@ -69,7 +69,14 @@ class VendorController extends Controller
     public function storeFoodListing(Request $request)
     {
         // getMultipleFoodListingValidationRules() reuse function from bottom of this file
-        $validated = $request->validate($this->getMultipleFoodListingValidationRules());
+        $validated = $request->validate(
+            $this->getMultipleFoodListingValidationRules(),
+            [
+                // custom error messages for the food listing form validation
+                'food_listings.*.pickup_start_at.before' => 'The ready for pickup time must be before the pickup deadline',
+                'food_listings.*.original_price.gte' => 'The original price must be equal to or higher than the discounted price',
+            ]
+        );
 
         // Check if the pickup deadline is before the outlet closing time
         $vendorOutlet = auth()->user()->vendorOutlet;
@@ -268,7 +275,20 @@ class VendorController extends Controller
             'food_listings' => ['required', 'array', 'min:1', 'max:10'],
         ];
 
+        // validation for each each listing "Add More" into array
         foreach ($singleListingRules as $fieldName => $fieldRules) {
+            if ($fieldName === 'original_price') {
+                $fieldRules = ['required', 'numeric', 'gte:food_listings.*.discounted_price'];
+            }
+
+            if ($fieldName === 'pickup_start_at') {
+                $fieldRules = ['required', 'date', 'before:food_listings.*.expiry_time', 'after:now'];
+            }
+
+            if ($fieldName === 'food_expiry_at') {
+                $fieldRules = ['nullable', 'date', 'after_or_equal:food_listings.*.expiry_time'];
+            }
+
             $multipleListingRules['food_listings.*.' . $fieldName] = $fieldRules;
         }
 
