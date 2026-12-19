@@ -120,12 +120,70 @@ class AdminUserController extends Controller
         return 'name_asc';
     }
 
-    // function is called when admin click "Block" or "Unblock" button in admin/users.blade and it refer to web.php PATCH then opens this function
+    // Function is called when admin click "Block" in admin/users.blade, refer to web.php GET (/admin/users/{user}/confirm-block)
+    // Shows a warning and double-confirmation page before submitting to toggleUserBlock()
+    public function confirmBlock(Request $request, User $user)
+    {
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.users')->with('error', 'Admin accounts cannot be blocked.');
+        }
+
+        // if user is already blocked authentication
+        if ($user->is_blocked) {
+            return redirect()->route('admin.users')->with('error', $user->name . ' is already blocked.');
+        }
+
+        $user->load('vendorOutlet');
+        $summaryStatistics = $this->adminSummaryService->getSummaryStatistics();
+        $returnQuery = [];
+
+        if ($request->filled('search')) {
+            $returnQuery['search'] = $request->input('search');
+        }
+
+        $normalizedRole = $this->normalizeRoleFilter($request->input('role'));
+        if ($normalizedRole) {
+            $returnQuery['role'] = $normalizedRole;
+        }
+
+        $normalizedStatus = $this->normalizeStatusFilter($request->input('status'));
+        if ($normalizedStatus) {
+            $returnQuery['status'] = $normalizedStatus;
+        }
+
+        if ($request->filled('sort')) {
+            $normalizedSort = $this->normalizeSortOption($request->input('sort'));
+            if ($normalizedSort !== 'name_asc') {
+                $returnQuery['sort'] = $normalizedSort;
+            }
+        }
+
+        if ($request->filled('page') && is_numeric($request->input('page')) && (int) $request->input('page') > 1) {
+            $returnQuery['page'] = (int) $request->input('page');
+        }
+
+        return view('admin.confirm-block', [
+            'summaryStatistics' => $summaryStatistics,
+            'targetUser' => $user,
+            'returnUrl' => route('admin.users', $returnQuery),
+        ]);
+    }
+
+    // function is called when admin confirms blocking in admin/confirm-block.blade or clicks "Unblock" in admin/users.blade and it refer to web.php PATCH then opens this function
     // e.g; "block" button clicked, it will change/toggle current user is_blocked status
-    public function toggleUserBlock(User $user)
+    public function toggleUserBlock(Request $request, User $user)
     {
         if ($user->role === 'admin') {
             return back()->with('error', 'Admin accounts cannot be blocked.');
+        }
+
+        // Confirmation Block: need to clicked "Agree" to proceed
+        if (!$user->is_blocked) {
+            $request->validate([
+                'confirm_block' => ['accepted'],
+            ], [
+                'confirm_block.accepted' => 'Please tick the confirmation box before blocking ' . $user->name . '.',
+            ]);
         }
 
         // NOT(user is blocked) || REFER EXAMPLE ABOVE

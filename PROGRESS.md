@@ -1,6 +1,6 @@
 # RescueBite Progress
 
-Last updated: 18 December 2026
+Last updated: 19 December 2026
 
 ## How To Use This File
 
@@ -63,7 +63,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 ### Admin
 
 - Admin dashboard provides platform summary data.
-- Admin Users page can grant and revoke vendor access, update outlet opening and closing hours, and block or unblock accounts.
+- Admin Users page can grant and revoke vendor access, update outlet opening and closing hours, and block or unblock accounts. Blocking requires a warning and double-confirmation page (`admin.users.confirm-block`) with a required confirmation checkbox enforced by `AdminUserController::toggleUserBlock()`. Unblocking remains a direct action, and admin accounts remain protected.
 - Admin Reports page supports report viewing, printing, CSV export, and test report data through `AdminReportTestDataSeeder`.
 
 ### Background Expiry
@@ -90,6 +90,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 | Listing expiry | `ExpireFoodListings` command -> `FoodListingExpiryService`. |
 | Admin reports | `AdminReportController` -> admin report Blade views and CSV/print actions. |
 | Admin summary | `AdminController` -> `AdminSummaryService` -> admin dashboard. |
+| Admin user blocking | `AdminUserController::confirmBlock()` -> `admin/confirm-block.blade.php` -> `AdminUserController::toggleUserBlock()`. |
 
 ## Database Migrations Already Created
 
@@ -133,7 +134,7 @@ php artisan db:seed --class=AdminReportTestDataSeeder
 - Design and implement QR pickup verification while keeping manual code entry as a fallback.
 - Discuss and select an appropriate AI or ML waste-analysis feature after Priority 1 data is accurate.
 - Implement the selected AI or ML feature using the available listing, reservation, claimed, and expired data.
-- Add a warning message and double confirmation before blocking a user.
+- Completed: Added a warning message and double-confirmation page (`GET /admin/users/{user}/confirm-block`) with backend `confirm_block` validation before blocking a user. Automated feature tests were not run for this step (only syntax, Blade cache, route, and diff checks).
 - Add simple predictive waste analytics, such as high-waste item, vendor, category, and day-of-week trends.
 
 ### Priority 3: Useful Workflow Improvements

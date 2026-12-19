@@ -91,6 +91,11 @@ Route::get('/admin/users', [AdminUserController::class, 'users'])
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.users');
 
+// Admin routes - Confirmation page before blocking a user
+Route::get('/admin/users/{user}/confirm-block', [AdminUserController::class, 'confirmBlock'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.users.confirm-block');
+
 // Admin routes - Block or unblock users
 Route::patch('/admin/users/{user}/toggle-block', [AdminUserController::class, 'toggleUserBlock'])   // PATCH = update existing things
     ->middleware(['auth', 'verified', 'role:admin'])

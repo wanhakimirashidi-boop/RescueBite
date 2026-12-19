@@ -593,6 +593,9 @@
 }
 
 .admin-action-block {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: #b91c1c;
 }
 
@@ -1152,6 +1155,126 @@
     color: #b91c1c;
 }
 
+/* Admin user block warning and double-confirmation page (confirm-block.blade.php) */
+.admin-confirm-block-card {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    border-top: 4px solid #b91c1c;
+}
+
+.admin-block-warning {
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    border: 1px solid #f5b5b5;
+    border-left: 4px solid #b91c1c;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #7f1d1d;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.admin-block-warning strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #991b1b;
+}
+
+.admin-block-warning p {
+    margin: 0 0 8px;
+}
+
+.admin-block-warning p:last-child {
+    margin-bottom: 0;
+}
+
+.admin-confirm-user-details {
+    margin: 0 0 22px;
+    padding: 0;
+    border: 1px solid #d5ddd8;
+    border-radius: 10px;
+    background: #f8fbf9;
+    overflow: hidden;
+}
+
+.admin-confirm-detail-row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #d5ddd8;
+    font-size: 13px;
+}
+
+.admin-confirm-detail-row:last-child {
+    border-bottom: 0;
+}
+
+.admin-confirm-detail-row dt {
+    color: #4b5563;
+    font-weight: 700;
+}
+
+.admin-confirm-detail-row dd {
+    margin: 0;
+    color: #06131e;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.admin-confirm-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #d5ddd8;
+    border-radius: 8px;
+    background: #f4f7f5;
+    color: #1f2937;
+    font-size: 13px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.admin-confirm-checkbox input {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #b91c1c;
+    cursor: pointer;
+}
+
+.admin-confirm-block-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.admin-confirm-block-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #b91c1c;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-confirm-block-submit:hover {
+    background: #991b1b;
+}
+
 /* Soft colorful Report Preview styling inside white card */
 .admin-light-card .admin-report-preview {
     border: 1px solid #dfd3f5;
@@ -1267,6 +1390,11 @@
 
     .admin-users-search-field {
         grid-column: span 1;
+    }
+
+    .admin-confirm-detail-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
     }
 }
 

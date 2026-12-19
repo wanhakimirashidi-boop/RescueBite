@@ -17,6 +17,11 @@
                 <p class="admin-error-message">{{ session('error') }}</p>
             @endif
 
+            {{-- Block Confirmation Error --}}
+            @if ($errors->has('confirm_block'))
+                <p class="admin-error-message">{{ $errors->first('confirm_block') }}</p>
+            @endif
+
             <section class="admin-card admin-light-card admin-users-card" aria-labelledby="users-list-title">
                 <div class="admin-card-header admin-card-header-split">
                     <div>
@@ -184,15 +189,15 @@
                                                     </form>
                                                 @endif
 
-                                                <form method="POST" action="{{ route('admin.users.toggle-block', $user) }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    @if ($user->is_blocked)
+                                                @if ($user->is_blocked)
+                                                    <form method="POST" action="{{ route('admin.users.toggle-block', $user) }}">
+                                                        @csrf
+                                                        @method('PATCH')
                                                         <button class="admin-action-button admin-action-unblock" type="submit">Unblock</button>
-                                                    @else
-                                                        <button class="admin-action-button admin-action-block" type="submit">Block</button>
-                                                    @endif
-                                                </form>
+                                                    </form>
+                                                @else
+                                                    <a class="admin-action-button admin-action-block" href="{{ route('admin.users.confirm-block', ['user' => $user, 'search' => $searchTerm, 'role' => $selectedRole, 'status' => $selectedStatus, 'sort' => $selectedSort, 'page' => $users->currentPage()]) }}">Block</a>
+                                                @endif
                                             </div>
                                         @endif
                                     </td>
