@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FoodListing;
+use App\Models\FoodListingPredictionSnapshot;
 use App\Models\Reservation;
 use App\Services\FoodListingService;
 use Illuminate\Http\Request;
@@ -167,7 +168,22 @@ class VendorController extends Controller
                 $foodListingData['image_path'] = $imagePath;
                 $foodListingData['status'] = 'active';
 
-                FoodListing::create($foodListingData);
+
+                
+
+                // FOR SNAPSHOT ML FUNCTIONS
+                $foodListing = FoodListing::create($foodListingData);
+
+                // Copy & store the listing details into FoodListingPredictionSnapshot DB table
+                FoodListingPredictionSnapshot::create([
+                    'food_listing_id' => $foodListing->id,
+                    'category' => $foodListing->category,
+                    'initial_quantity' => $foodListing->quantity,
+                    'original_price' => $foodListing->original_price,
+                    'discounted_price' => $foodListing->discounted_price,
+                    'pickup_start_at' => $foodListing->pickup_start_at,
+                    'pickup_deadline_at' => $foodListing->expiry_time,
+                ]);
             }
         });
 
