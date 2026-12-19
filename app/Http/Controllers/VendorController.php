@@ -183,6 +183,7 @@ class VendorController extends Controller
                     'discounted_price' => $foodListing->discounted_price,
                     'pickup_start_at' => $foodListing->pickup_start_at,
                     'pickup_deadline_at' => $foodListing->expiry_time,
+                    'eligible_for_training' => true,
                 ]);
             }
         });
@@ -236,7 +237,17 @@ class VendorController extends Controller
         }
 
         unset($validated['image']);
-        $foodListing->update($validated);
+
+        // ML Snapshot features
+        // when vendor make changes in listing, update snapshot (eligible_for_training DB column) becomes 0 for training
+        DB::transaction(function () use ($foodListing, $validated) {
+            $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->firstOrFail();
+            $lockedListing->update($validated);
+
+            // this updates the eligible_for_training DB column to 0
+            FoodListingPredictionSnapshot::where('food_listing_id', $lockedListing->id)
+                ->update(['eligible_for_training' => false]);
+        });
 
         return redirect()->route('vendor.dashboard')->with('success', 'Food listing updated successfully.');
     }
@@ -260,6 +271,10 @@ class VendorController extends Controller
             if ($hasUnclaimedReservations && $lockedListing->expiry_time->isFuture()) {
                 return false;
             }
+
+            // destroy the listing and update eligible_for_training to 0
+            FoodListingPredictionSnapshot::where('food_listing_id', $lockedListing->id)
+                ->update(['eligible_for_training' => false]);
 
             $lockedListing->delete();
 
