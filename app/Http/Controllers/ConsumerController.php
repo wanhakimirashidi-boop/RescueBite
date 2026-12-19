@@ -24,6 +24,14 @@ class ConsumerController extends Controller
         $selectedVendorOutletId = request('outlet');
         $selectedCategory = request('category');
         $selectedPickupFilter = request('pickup');
+        $searchTerm = request('search', '');        // search bar
+
+        // if search term not a string validation
+        if (!is_string($searchTerm)) {
+            $searchTerm = '';
+        }
+
+        $searchTerm = trim($searchTerm);
 
         if ($selectedPickupFilter !== 'today') {
             $selectedPickupFilter = null;
@@ -33,6 +41,7 @@ class ConsumerController extends Controller
             ->with('vendorOutlet');
 
         $this->filterFoodListingsByPickupDate($foodListingQuery, $selectedPickupFilter);
+        $this->filterFoodListingsBySearch($foodListingQuery, $searchTerm);
 
         if ($selectedVendorOutletId) {
             $foodListingQuery->where('vendor_outlet_id', $selectedVendorOutletId);
@@ -67,6 +76,7 @@ class ConsumerController extends Controller
         $categoryQuery = $this->getAvailableFoodListingQuery();
 
         $this->filterFoodListingsByPickupDate($categoryQuery, $selectedPickupFilter);
+        $this->filterFoodListingsBySearch($categoryQuery, $searchTerm);
 
         if ($selectedVendorOutletId) {
             $categoryQuery->where('vendor_outlet_id', $selectedVendorOutletId);
@@ -87,6 +97,7 @@ class ConsumerController extends Controller
             'selectedVendorOutletId' => $selectedVendorOutletId,
             'selectedCategory' => $selectedCategory,
             'selectedPickupFilter' => $selectedPickupFilter,
+            'searchTerm' => $searchTerm,
         ]);  // dashboard.blade
     }
 
@@ -217,6 +228,19 @@ class ConsumerController extends Controller
     {
         if ($selectedPickupFilter === 'today') {
             $foodListingQuery->whereDate('pickup_start_at', today());
+        }
+    }
+
+    // Search Bar (surpluses & vendor name)
+    private function filterFoodListingsBySearch($foodListingQuery, $searchTerm)
+    {
+        if ($searchTerm !== '') {
+            $foodListingQuery->where(function ($searchQuery) use ($searchTerm) {
+                $searchQuery->where('item_name', 'like', '%' . $searchTerm . '%')
+                    ->orWhereHas('vendorOutlet', function ($vendorOutletQuery) use ($searchTerm) {
+                        $vendorOutletQuery->where('outlet_name', 'like', '%' . $searchTerm . '%');
+                    });
+            });
         }
     }
 }

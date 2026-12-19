@@ -19,16 +19,16 @@
         <div class="container">
             <nav class="filter-list" aria-label="Filter food by vendor outlet">
                 @if ($selectedVendorOutletId)
-                    <a class="filter-button" href="{{ route('dashboard', ['category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
+                    <a class="filter-button" href="{{ route('dashboard', ['search' => $searchTerm, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
                 @else
-                    <a class="filter-button filter-button-active" href="{{ route('dashboard', ['category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
+                    <a class="filter-button filter-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">All outlets</a>
                 @endif
 
                 @foreach ($primaryVendorOutlets as $vendorOutlet)
                     @if ($selectedVendorOutletId == $vendorOutlet->id)
-                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                     @else
-                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                        <a class="filter-button" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                     @endif
                 @endforeach
 
@@ -42,9 +42,9 @@
                             <div class="vendor-filter-more-panel">
                                 @foreach ($additionalVendorOutlets as $vendorOutlet)
                                     @if ($selectedVendorOutletId == $vendorOutlet->id)
-                                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                                        <a class="filter-button filter-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                                     @else
-                                        <a class="filter-button" href="{{ route('dashboard', ['outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
+                                        <a class="filter-button" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $vendorOutlet->id, 'category' => $selectedCategory, 'pickup' => $selectedPickupFilter]) }}">{{ $vendorOutlet->outlet_name }}</a>
                                     @endif
                                 @endforeach
                             </div>
@@ -61,26 +61,40 @@
                     <p class="eyebrow">Available now</p>
                     <h2 id="available-food-title">Food near you</h2>
                 </div>
+                <form class="listing-search" method="GET" action="{{ route('dashboard') }}">
+                    @if ($selectedVendorOutletId)
+                        <input type="hidden" name="outlet" value="{{ $selectedVendorOutletId }}">
+                    @endif
+                    @if ($selectedCategory)
+                        <input type="hidden" name="category" value="{{ $selectedCategory }}">
+                    @endif
+                    @if ($selectedPickupFilter)
+                        <input type="hidden" name="pickup" value="{{ $selectedPickupFilter }}">
+                    @endif
+                    <label class="screen-reader-only" for="food-search">Search food or outlet</label>
+                    <input id="food-search" type="search" name="search" value="{{ $searchTerm }}" placeholder="Search food or outlet">
+                    <button type="submit">Search</button>
+                </form>
             </div>
 
             <nav class="category-list" aria-label="Filter food by category">
                 @if ($selectedPickupFilter === 'today')
-                    <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $selectedCategory]) }}">Eat Today</a>
+                    <a class="category-button category-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'category' => $selectedCategory]) }}">Eat Today</a>
                 @else
-                    <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $selectedCategory, 'pickup' => 'today']) }}">Eat Today</a>
+                    <a class="category-button" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'category' => $selectedCategory, 'pickup' => 'today']) }}">Eat Today</a>
                 @endif
 
                 @if ($selectedCategory)
-                    <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
+                    <a class="category-button" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
                 @else
-                    <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
+                    <a class="category-button category-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'pickup' => $selectedPickupFilter]) }}">All categories</a>
                 @endif
 
                 @foreach ($categories as $category)
                     @if ($selectedCategory === $category)
-                        <a class="category-button category-button-active" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
+                        <a class="category-button category-button-active" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
                     @else
-                        <a class="category-button" href="{{ route('dashboard', ['outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
+                        <a class="category-button" href="{{ route('dashboard', ['search' => $searchTerm, 'outlet' => $selectedVendorOutletId, 'category' => $category, 'pickup' => $selectedPickupFilter]) }}">{{ $category }}</a>
                     @endif
                 @endforeach
             </nav>
@@ -117,7 +131,11 @@
                         </div>
                     </article>
                 @empty
-                    <p class="dashboard-note">There are no active food listings right now. Please check again later.</p>
+                    @if ($searchTerm !== '')
+                        <p class="dashboard-note">No food listings match your search and selected filters.</p>
+                    @else
+                        <p class="dashboard-note">There are no active food listings right now. Please check again later.</p>
+                    @endif
                 @endforelse
             </div>
 

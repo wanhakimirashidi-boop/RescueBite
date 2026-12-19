@@ -74,7 +74,6 @@ Last updated: 20 December 2026
 ### Priority 3: Workflow Improvements
 
 - Define cancellation conditions before adding consumer reservation cancellation.
-- Add consumer food/outlet search.
 - Consider a vendor incoming-reservations view.
 
 ### Future Or Out Of Scope
