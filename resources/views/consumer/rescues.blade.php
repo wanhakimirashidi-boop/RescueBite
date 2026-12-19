@@ -131,7 +131,8 @@
                 qrContainer.style.padding = '16px';
                 qrWindow.document.body.appendChild(qrContainer);
 
-                new QRCode(qrContainer, {
+                // Generate QR code using qrcode.js library
+                new QRCode(qrContainer, {           // QRCode is from qrcode.js library (ONLINE REPO variable)
                     text: pickupCode,
                     width: 220,
                     height: 220,

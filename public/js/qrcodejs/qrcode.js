@@ -1,4 +1,5 @@
 // THIS CODE CAME FROM ONLINE REPOSITORY FOR QR GENERATION
+// passed these codes only to rescues.blade.php
 
 
 /**

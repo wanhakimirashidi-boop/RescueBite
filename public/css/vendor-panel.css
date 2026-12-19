@@ -385,6 +385,28 @@
     max-width: 520px;
 }
 
+.vendor-qr-scanner {
+    margin-bottom: 20px;
+}
+
+.vendor-qr-button {
+    padding: 10px 16px;
+    border: 1px solid #08763b;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #08763b;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.vendor-qr-scanner p {
+    margin: 10px 0;
+}
+
+#qr-camera-reader {
+    max-width: 400px;
+}
+
 .vendor-form-heading {
     display: flex;
     align-items: center;

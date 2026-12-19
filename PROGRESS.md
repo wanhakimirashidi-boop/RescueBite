@@ -1,6 +1,6 @@
 # RescueBite Progress
 
-Last updated: 19 December 2026
+Last updated: 20 December 2026
 
 ## Use This File
 
@@ -31,6 +31,7 @@ Last updated: 19 December 2026
 - Breeze login, consumer registration, role middleware, and guest home page.
 - Consumer browsing: active listings, outlet/category/Eat Today filters, 16-per-page pagination, reservation confirmation, and My Rescues active/history/recently-expired lists.
 - Vendor: create up to 10 listings at once, edit/delete owned listings, local image preview, manual pickup-code verification, and latest-first Active/Reserved/Claimed/Expired dashboard lists.
+- QR pickup: active consumer reservations generate a QR from the existing `verify_code`; the vendor camera scanner fills the existing manual code field before the normal server-side claim is submitted. Local QRCode.js and html5-qrcode files are used, with no database change.
 - Admin: platform summary, vendor access and outlet hours, user block confirmation, reports, print/CSV export, and `AdminReportTestDataSeeder`.
 - Background expiry: `food-listings:expire` uses `FoodListingExpiryService` to expire listings and unclaimed reservations after a pickup deadline.
 
@@ -50,6 +51,7 @@ Last updated: 19 December 2026
 | --- | --- |
 | Consumer browse/reserve | `routes/web.php` -> `ConsumerController` -> `ReservationService` -> consumer Blade views |
 | Vendor listings/pickup | `routes/web.php` -> `VendorController` -> `FoodListingService` -> vendor Blade views |
+| QR pickup | Active consumer reservation -> QR containing `verify_code` -> vendor scanner -> existing `VendorController::verifyCode()` |
 | Listing expiry | `ExpireFoodListings` command -> `FoodListingExpiryService` |
 | Admin reports | `AdminReportController` -> report/CSV/print Blade views |
 | User blocking | `AdminUserController` -> confirmation Blade -> `toggleUserBlock()` |
@@ -66,7 +68,6 @@ Last updated: 19 December 2026
 
 ### Priority 2: FYP Differentiators
 
-- QR pickup verification: keep manual code entry as the fallback; the server must continue to validate ownership, status, and pickup deadline.
 - Select and implement one feasible AI or ML waste-analysis feature using listing and reservation data.
 - Add predictive analytics for waste by item, vendor, category, and day of week.
 
