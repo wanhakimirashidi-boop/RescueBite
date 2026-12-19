@@ -60,6 +60,7 @@ Last updated: 20 December 2026
 ## Operational Notes
 
 - Run `php artisan schedule:work` during local demonstrations so expired listing statuses and reports remain accurate.
+- The scheduler also runs the general expiry command, which changes all past-deadline active listings. Preserve the existing active demonstration records by not running it while those records must remain unchanged.
 - `routes/console.php` schedules expiry every minute; `php artisan food-listings:expire` runs it once manually.
 - Role routes use `verified` middleware, but `MustVerifyEmail` remains disabled for the current FYP test-account setup.
 - Set `APP_DEBUG=false` before deployment.
@@ -70,6 +71,7 @@ Last updated: 20 December 2026
 ### Priority 2: FYP Differentiators
 
 - Select and implement one feasible AI or ML waste-analysis feature using listing and reservation data.
+- Unsold-risk work in progress: creation snapshots and training eligibility tracking are implemented; outcome commands record eligible snapshots after pickup deadlines. Scheduled outcome recording is configured but requires the Laravel scheduler. Model training, evaluation, and Admin predictions remain unfinished.
 - Add predictive analytics for waste by item, vendor, category, and day of week.
 
 ### Priority 3: Workflow Improvements

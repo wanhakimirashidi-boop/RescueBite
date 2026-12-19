@@ -107,3 +107,26 @@ test('the outcome command rejects invalid and missing listing IDs', function () 
     $this->artisan('food-listings:record-outcome', ['listingId' => 'invalid'])->assertFailed();
     $this->artisan('food-listings:record-outcome', ['listingId' => '999999'])->assertFailed();
 });
+
+test('the due outcomes command records eligible snapshots without changing listing statuses', function () {
+    $dueListing = createOutcomeTestListing(now()->subMinute(), 2);
+    $futureListing = createOutcomeTestListing(now()->addHour(), 1);
+    $ineligibleListing = createOutcomeTestListing(now()->subMinute(), 3, false);
+    $archivedListing = createOutcomeTestListing(now()->subMinute(), 4);
+    $archivedListing->delete();
+
+    $this->artisan('food-listings:record-due-outcomes')->assertSuccessful();
+    $this->artisan('food-listings:record-due-outcomes')->expectsOutput('0 food listing outcome(s) recorded.')->assertSuccessful();
+
+    $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+        'food_listing_id' => $dueListing->id,
+        'unsold_quantity' => 2,
+    ]);
+    foreach ([$futureListing, $ineligibleListing, $archivedListing] as $listing) {
+        $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+            'food_listing_id' => $listing->id,
+            'unsold_quantity' => null,
+        ]);
+    }
+    expect($dueListing->fresh()->status)->toBe('active');
+});

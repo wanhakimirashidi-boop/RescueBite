@@ -12,3 +12,6 @@ Artisan::command('inspire', function () {
 Schedule::command('food-listings:expire')->everyMinute();
 // food-listings:expire is the command that runs the ExpireFoodListings.php, 
 // which calls the FoodListingExpiryService.php to mark expired listings and reservations
+
+// Records eligible snapshot outcomes after their pickup deadlines.
+Schedule::command('food-listings:record-due-outcomes')->everyMinute();
