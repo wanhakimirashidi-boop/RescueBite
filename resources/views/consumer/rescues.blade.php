@@ -55,6 +55,7 @@
                             <span class="rescue-status rescue-status-active">Reserved</span>
                             <p>Show this pickup code</p>
                             <strong>{{ $reservation->verify_code }}</strong>
+                            <button class="rescue-qr-button" type="button" data-pickup-code="{{ $reservation->verify_code }}">Show QR Code</button>
                         </div>
                     </article>
                 @empty
@@ -99,4 +100,47 @@
             @endif
         </div>
     </section>
+
+    {{-- New Window QR Code Script || from REPO online --}}
+    {{-- Window opens when user click "Show QR Code" button using line 58: class "rescue-qr-button" above --}}
+    <script src="{{ asset('js/qrcodejs/qrcode.js') }}"></script>
+    <script>
+        document.querySelectorAll('.rescue-qr-button').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const pickupCode = button.dataset.pickupCode;
+                const qrWindow = window.open('', '_blank', 'width=400,height=480');
+
+                // prompt allow pop-ups if blocked
+                if (!qrWindow) {
+                    alert('Please allow pop-ups to show the QR code. You can also use the pickup code shown on this page.');
+                    return;
+                }
+
+                // URL title
+                qrWindow.document.title = 'Pickup QR Code | RescueBite';
+                qrWindow.document.body.style.textAlign = 'center';
+                qrWindow.document.body.style.fontFamily = 'Arial, sans-serif';
+                qrWindow.document.body.style.padding = '24px';
+
+                const heading = qrWindow.document.createElement('h1');
+                heading.textContent = 'Your pickup QR code';
+                qrWindow.document.body.appendChild(heading);
+
+                const qrContainer = qrWindow.document.createElement('div');
+                qrContainer.style.display = 'inline-block';
+                qrContainer.style.padding = '16px';
+                qrWindow.document.body.appendChild(qrContainer);
+
+                new QRCode(qrContainer, {
+                    text: pickupCode,
+                    width: 220,
+                    height: 220,
+                });
+
+                const codeText = qrWindow.document.createElement('p');
+                codeText.textContent = 'Pickup code: ' + pickupCode;
+                qrWindow.document.body.appendChild(codeText);
+            });
+        });
+    </script>
 @endsection

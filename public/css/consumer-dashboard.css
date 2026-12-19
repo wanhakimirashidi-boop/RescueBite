@@ -661,6 +661,16 @@
     letter-spacing: 0.06em;
 }
 
+.rescue-qr-button {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 5px;
+    background: #08763b;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .rescue-status-active {
     background: #dff8e8;
     color: #08763b;
