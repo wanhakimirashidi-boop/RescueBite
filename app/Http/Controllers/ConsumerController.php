@@ -52,8 +52,8 @@ class ConsumerController extends Controller
         }
 
         $foodListings = $foodListingQuery
-            ->orderBy('pickup_start_at')
-            ->orderBy('expiry_time')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(16)
             ->withQueryString();
 

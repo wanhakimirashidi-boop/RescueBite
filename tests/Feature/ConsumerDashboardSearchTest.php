@@ -91,3 +91,43 @@ test('dashboard search works with filters and keeps them in navigation', functio
         ->assertSee('search=Rice', false)
         ->assertSee('page=2', false);
 });
+
+test('dashboard shows the latest submitted listings first', function () {
+    $consumer = User::factory()->create(['role' => 'consumer']);
+    $vendor = User::factory()->create(['role' => 'vendor']);
+    $outlet = VendorOutlet::create([
+        'user_id' => $vendor->id,
+        'outlet_name' => 'Latest Meals',
+        'outlet_location' => 'Test Location',
+    ]);
+
+    $olderListing = FoodListing::create([
+        'vendor_outlet_id' => $outlet->id,
+        'item_name' => 'Older Meal',
+        'category' => 'Meals',
+        'quantity' => 1,
+        'discounted_price' => 5,
+        'original_price' => 10,
+        'pickup_start_at' => now()->addHour(),
+        'expiry_time' => now()->addDay(),
+        'status' => 'active',
+    ]);
+    $olderListing->created_at = now()->subDay();
+    $olderListing->save();
+
+    FoodListing::create([
+        'vendor_outlet_id' => $outlet->id,
+        'item_name' => 'Newer Meal',
+        'category' => 'Meals',
+        'quantity' => 1,
+        'discounted_price' => 5,
+        'original_price' => 10,
+        'pickup_start_at' => now()->addHours(2),
+        'expiry_time' => now()->addDays(2),
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($consumer)->get(route('dashboard', ['category' => 'Meals']))
+        ->assertOk()
+        ->assertSeeInOrder(['Newer Meal', 'Older Meal']);
+});
