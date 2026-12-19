@@ -1,0 +1,86 @@
+<?php
+
+use App\Models\FoodListing;
+use App\Models\FoodListingPredictionSnapshot;
+use App\Models\User;
+use App\Models\VendorOutlet;
+use App\Services\FoodListingOutcomeService;
+
+function createOutcomeTestListing($deadline, $quantity, $eligibleForTraining = true)
+{
+    $vendor = User::factory()->create(['role' => 'vendor']);
+    $outlet = VendorOutlet::create([
+        'user_id' => $vendor->id,
+        'outlet_name' => 'Outcome Test Outlet',
+        'outlet_location' => 'Test Location',
+    ]);
+
+    $listing = FoodListing::create([
+        'vendor_outlet_id' => $outlet->id,
+        'item_name' => 'Outcome Test Meal',
+        'category' => 'Food',
+        'quantity' => $quantity,
+        'original_price' => 10,
+        'discounted_price' => 5,
+        'pickup_start_at' => $deadline->copy()->subHour(),
+        'expiry_time' => $deadline,
+        'status' => 'active',
+    ]);
+
+    FoodListingPredictionSnapshot::create([
+        'food_listing_id' => $listing->id,
+        'category' => $listing->category,
+        'initial_quantity' => 5,
+        'original_price' => $listing->original_price,
+        'discounted_price' => $listing->discounted_price,
+        'pickup_start_at' => $listing->pickup_start_at,
+        'pickup_deadline_at' => $listing->expiry_time,
+        'eligible_for_training' => $eligibleForTraining,
+    ]);
+
+    return $listing;
+}
+
+test('an eligible listing records remaining portions only once after its deadline', function () {
+    $listing = createOutcomeTestListing(now()->subMinute(), 2); // createOutcomeTestListing is a helper function (FoodListingOutcomeService.php) that creates a listing and its snapshot with the specified deadline and quantity
+    $service = app(FoodListingOutcomeService::class);
+
+    expect($service->recordOutcome($listing))->toBeTrue();
+    expect($service->recordOutcome($listing))->toBeFalse();
+    $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+        'food_listing_id' => $listing->id,
+        'unsold_quantity' => 2,
+    ]);
+});
+
+test('a zero quantity is recorded as an outcome', function () {
+    $listing = createOutcomeTestListing(now()->subMinute(), 0);
+
+    expect(app(FoodListingOutcomeService::class)->recordOutcome($listing))->toBeTrue();
+    $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+        'food_listing_id' => $listing->id,
+        'unsold_quantity' => 0,
+    ]);
+});
+
+test('future and ineligible listings do not record outcomes', function () {
+    $futureListing = createOutcomeTestListing(now()->addHour(), 2);
+    $ineligibleListing = createOutcomeTestListing(now()->subMinute(), 2, false);
+    $service = app(FoodListingOutcomeService::class);
+
+    expect($service->recordOutcome($futureListing))->toBeFalse();
+    expect($service->recordOutcome($ineligibleListing))->toBeFalse();
+    expect(FoodListingPredictionSnapshot::whereNotNull('outcome_recorded_at')->count())->toBe(0);
+});
+
+test('changed deadlines and archived listings do not record outcomes', function () {
+    $changedListing = createOutcomeTestListing(now()->subHour(), 2);
+    $changedListing->update(['expiry_time' => now()->subMinute()]);
+    $archivedListing = createOutcomeTestListing(now()->subMinute(), 2);
+    $archivedListing->delete();
+    $service = app(FoodListingOutcomeService::class);
+
+    expect($service->recordOutcome($changedListing))->toBeFalse();
+    expect($service->recordOutcome($archivedListing))->toBeFalse();
+    expect(FoodListingPredictionSnapshot::whereNotNull('outcome_recorded_at')->count())->toBe(0);
+});

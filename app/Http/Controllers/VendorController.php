@@ -239,7 +239,8 @@ class VendorController extends Controller
         unset($validated['image']);
 
         // ML Snapshot features
-        // when vendor make changes in listing, update snapshot (eligible_for_training DB column) becomes 0 for training
+        // when vendor make changes in listing, update snapshot (eligible_for_training DB column) becomes 0 for training 
+        // We only return true (1) if original listing is not changed for ML training
         DB::transaction(function () use ($foodListing, $validated) {
             $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->firstOrFail();
             $lockedListing->update($validated);
