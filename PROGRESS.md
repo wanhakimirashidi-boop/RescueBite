@@ -63,7 +63,7 @@ RescueBite is a Laravel and MySQL food-waste reduction platform. Vendors list di
 ### Admin
 
 - Admin dashboard provides platform summary data.
-- Admin Users page can grant and revoke vendor access, update outlet opening and closing hours, and block or unblock accounts. Blocking requires a warning and double-confirmation page (`admin.users.confirm-block`) with a required confirmation checkbox enforced by `AdminUserController::toggleUserBlock()`. Unblocking remains a direct action, and admin accounts remain protected.
+- Admin Users page can grant and revoke vendor access, update outlet opening and closing hours, and block or unblock accounts. Blocking requires a warning and double-confirmation page (`admin.users.confirm-block`) with a required confirmation checkbox enforced by `AdminUserController::toggleUserBlock()`. Unblocking uses a browser confirmation popup on `admin/users.blade.php`, and admin accounts remain protected.
 - Admin Reports page supports report viewing, printing, CSV export, and test report data through `AdminReportTestDataSeeder`.
 
 ### Background Expiry

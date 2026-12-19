@@ -189,8 +189,8 @@
                                                     </form>
                                                 @endif
 
-                                                @if ($user->is_blocked)
-                                                    <form method="POST" action="{{ route('admin.users.toggle-block', $user) }}">
+                                                @if ($user->is_blocked)                                                         {{-- data-user-name: for Unblock confirmation popup --}}
+                                                    <form method="POST" action="{{ route('admin.users.toggle-block', $user) }}" data-user-name="{{ $user->name }}" onsubmit="return confirm('Unblock ' + this.dataset.userName + ' and restore account access?');">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button class="admin-action-button admin-action-unblock" type="submit">Unblock</button>
