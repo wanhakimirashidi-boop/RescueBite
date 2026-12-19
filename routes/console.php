@@ -9,7 +9,9 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Runs the expiry command EVERY MINUTE so unavailable food is marked as expired
-Schedule::command('food-listings:expire')->everyMinute();
+if (config('rescuebite.schedule_food_listing_expiry')) {    //config('rescuebite...') refer to config/rescuebite.php and its object function
+    Schedule::command('food-listings:expire')->everyMinute();
+}
 // food-listings:expire is the command that runs the ExpireFoodListings.php, 
 // which calls the FoodListingExpiryService.php to mark expired listings and reservations
 

@@ -59,9 +59,8 @@ Last updated: 20 December 2026
 
 ## Operational Notes
 
-- Run `php artisan schedule:work` during local demonstrations so expired listing statuses and reports remain accurate.
-- The scheduler also runs the general expiry command, which changes all past-deadline active listings. Preserve the existing active demonstration records by not running it while those records must remain unchanged.
-- `routes/console.php` schedules expiry every minute; `php artisan food-listings:expire` runs it once manually.
+- The scheduler runs general listing and reservation expiry by default. Set `SCHEDULE_FOOD_LISTING_EXPIRY=false` locally and verify `php artisan schedule:list` before starting it to preserve past-deadline demo listing statuses; automatic expiry and its report updates will be paused.
+- `routes/console.php` schedules expiry every minute when enabled; `php artisan food-listings:expire` runs it manually regardless of the schedule setting.
 - Role routes use `verified` middleware, but `MustVerifyEmail` remains disabled for the current FYP test-account setup.
 - Set `APP_DEBUG=false` before deployment.
 - `DatabaseSeeder` supplies base accounts. Run `php artisan db:seed --class=AdminReportTestDataSeeder` for repeatable report data without resetting the database.
