@@ -84,3 +84,26 @@ test('changed deadlines and archived listings do not record outcomes', function 
     expect($service->recordOutcome($archivedListing))->toBeFalse();
     expect(FoodListingPredictionSnapshot::whereNotNull('outcome_recorded_at')->count())->toBe(0);
 });
+
+test('the outcome command records only the selected listing without changing its status', function () {
+    $selectedListing = createOutcomeTestListing(now()->subMinute(), 2);
+    $otherListing = createOutcomeTestListing(now()->subMinute(), 1);
+
+    $this->artisan('food-listings:record-outcome', ['listingId' => $selectedListing->id])
+        ->assertSuccessful();
+
+    $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+        'food_listing_id' => $selectedListing->id,
+        'unsold_quantity' => 2,
+    ]);
+    $this->assertDatabaseHas('food_listing_prediction_snapshots', [
+        'food_listing_id' => $otherListing->id,
+        'unsold_quantity' => null,
+    ]);
+    expect($selectedListing->fresh()->status)->toBe('active');
+});
+
+test('the outcome command rejects invalid and missing listing IDs', function () {
+    $this->artisan('food-listings:record-outcome', ['listingId' => 'invalid'])->assertFailed();
+    $this->artisan('food-listings:record-outcome', ['listingId' => '999999'])->assertFailed();
+});

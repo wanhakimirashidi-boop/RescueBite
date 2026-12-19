@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\DB;
 
 class FoodListingOutcomeService
 {
-    // Records the remaining listing for one eligible listing at a time after its pickup deadline
+    // Records the remaining listing for one eligible listing after its pickup deadline
     public function recordOutcome(FoodListing $foodListing): bool
     {
+        // lockedListing prevents others from inteferring 
         return DB::transaction(function () use ($foodListing) {
             $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->first();
 
