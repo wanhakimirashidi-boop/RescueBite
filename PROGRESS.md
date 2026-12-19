@@ -30,6 +30,7 @@ Last updated: 20 December 2026
 
 - Breeze login, consumer registration, role middleware, and guest home page.
 - Consumer browsing: active listings, outlet/category/Eat Today filters, 16-per-page pagination, reservation confirmation, and My Rescues active/history/recently-expired lists.
+- Consumers can cancel their own reserved pickup before its deadline from Active Rescues. The transaction locks the listing and reservation, keeps a cancelled history record, and returns one portion only to an active, non-archived listing. No database migration was needed.
 - Vendor: create up to 10 listings at once, edit/delete owned listings, local image preview, manual pickup-code verification, and latest-first Active/Reserved/Claimed/Expired dashboard lists.
 - QR pickup: active consumer reservations generate a QR from the existing `verify_code`; the vendor camera scanner fills the existing manual code field before the normal server-side claim is submitted. Local QRCode.js and html5-qrcode files are used, with no database change.
 - Admin: platform summary, vendor access and outlet hours, user block confirmation, reports, print/CSV export, and `AdminReportTestDataSeeder`.
@@ -73,7 +74,6 @@ Last updated: 20 December 2026
 
 ### Priority 3: Workflow Improvements
 
-- Define cancellation conditions before adding consumer reservation cancellation.
 - Consider a vendor incoming-reservations view.
 
 ### Future Or Out Of Scope

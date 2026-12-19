@@ -11,7 +11,7 @@
         <div class="container">
             <p class="eyebrow">Your saved meals</p>
             <h1>My Rescues</h1>
-            <p>Review meals you have already collected from RescueBite vendors.</p>
+            <p>Review your collected and cancelled reservations.</p>
         </div>
     </section>
 
@@ -40,11 +40,20 @@
                             <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p>
                             <h3>{{ $reservation->foodListing->item_name }}</h3>
                             <p class="food-location">{{ $reservation->foodListing->vendorOutlet->outlet_location }}</p>
-                            <p class="rescue-pickup-time">Collected on {{ $reservation->claimed_at->format('d F Y') }}</p>
+                            @if ($reservation->status === 'claimed')
+                                <p class="rescue-pickup-time">Collected on {{ $reservation->claimed_at->format('d F Y') }}</p>
+                            @else
+                                <p class="rescue-pickup-time">Cancelled on {{ $reservation->updated_at->format('d F Y') }}</p>
+                            @endif
                         </div>
                         <div class="rescue-code-box">
-                            <span class="rescue-status rescue-status-claimed">Claimed</span>
-                            <p>Pickup completed</p>
+                            @if ($reservation->status === 'claimed')
+                                <span class="rescue-status rescue-status-claimed">Claimed</span>
+                                <p>Pickup completed</p>
+                            @else
+                                <span class="rescue-status rescue-status-expired">Cancelled</span>
+                                <p>Reservation cancelled</p>
+                            @endif
                             <strong>RM {{ $reservation->foodListing->discounted_price }}</strong>
                         </div>
                     </article>

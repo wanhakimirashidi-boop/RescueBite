@@ -40,6 +40,11 @@ Route::get('/my-rescues/history', [ConsumerController::class, 'rescueHistory'])
     ->middleware(['auth', 'verified', 'role:consumer'])
     ->name('consumer.rescues.history');
 
+// Consumer routes - Cancel reservation
+Route::patch('/my-rescues/{reservation}/cancel', [ConsumerController::class, 'cancelReservation'])
+    ->middleware(['auth', 'verified', 'role:consumer'])
+    ->name('consumer.reservations.cancel');
+
 
     
 // Vendor routes - Dashboard section

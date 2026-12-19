@@ -50,6 +50,35 @@ class ReservationService
         });
     }
 
+    // Cancels one reservation and returns its portion when the listing is available
+    public function cancelReservation($consumerId, Reservation $reservation)
+    {                              // $consumerId = logged in user, $reservation = reservation they want to cancel
+        return DB::transaction(function () use ($consumerId, $reservation) {
+            $foodListing = FoodListing::withTrashed()->whereKey($reservation->food_listing_id)
+                ->lockForUpdate()->first(); // lock listing until transaction finish. Another transaction trying to change teh same listing must wait 
+            $lockedReservation = Reservation::whereKey($reservation->id)->lockForUpdate()->first();
+
+            // Check if reservation belongs to consumer and if food listing exists
+            if (!$foodListing || !$lockedReservation || $lockedReservation->consumer_id !== $consumerId) {
+                return false;
+            }   // return false tells the controller that cancellation didnt happen
+
+            // Check if reservation is still active and food listing not expired
+            if ($lockedReservation->status !== 'reserved' || $foodListing->expiry_time->lessThanOrEqualTo(now())) {
+                return false;
+            }
+
+            $lockedReservation->update(['status' => 'cancelled']);
+
+            // if foodListing is not trashed and still active, increment quantity
+            if (!$foodListing->trashed() && $foodListing->status === 'active') {
+                $foodListing->increment('quantity');
+            }
+
+            return true;
+        });
+    }
+
     // Creates short pickup code thats different from other codes
     private function generateVerifyCode()
     {

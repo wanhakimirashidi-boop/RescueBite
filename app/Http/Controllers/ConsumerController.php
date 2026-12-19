@@ -132,6 +132,20 @@ class ConsumerController extends Controller
         return redirect()->route('consumer.rescues')->with('success', 'Food reserved successfully. Your pickup code is ' . $reservation->verify_code . '.');
     }
 
+    // Cancels current consumer's reservation from Active Rescues page
+    public function cancelReservation(Reservation $reservation)
+    {
+        if ($reservation->consumer_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if (!$this->reservationService->cancelReservation(auth()->id(), $reservation)) {
+            return redirect()->route('consumer.rescues')->with('error', 'This reservation can no longer be cancelled.');
+        }
+
+        return redirect()->route('consumer.rescues')->with('success', 'Your reservation was cancelled.');
+    }
+
     // My Rescues page - Active Rescues for consumers
     public function rescues()
     {
@@ -159,7 +173,11 @@ class ConsumerController extends Controller
         $searchTerm = request('search');    // refer to rescues-list-navigation.blade search form input name="search"
 
         // 'claimed' only get claimed reservations || $searchTerm allow search items || 'claimed_at' to get the newest
-        $reservations = $this->getConsumerReservations('claimed', $searchTerm, 'claimed_at');
+        $reservations = $this->getConsumerReservationQuery(['claimed', 'cancelled'], $searchTerm)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('consumer.rescues-history', [
             'reservations' => $reservations,
@@ -199,8 +217,13 @@ class ConsumerController extends Controller
     private function getConsumerReservationQuery($reservationStatus, $searchTerm)
     {
         $reservationQuery = Reservation::with(['foodListing.vendorOutlet'])
-            ->where('consumer_id', auth()->id())
-            ->where('status', $reservationStatus);
+            ->where('consumer_id', auth()->id());
+
+        if (is_array($reservationStatus)) {
+            $reservationQuery->whereIn('status', $reservationStatus);
+        } else {
+            $reservationQuery->where('status', $reservationStatus);
+        }
 
         if ($searchTerm) {
             $reservationQuery->whereHas('foodListing', function ($foodListingQuery) use ($searchTerm) {

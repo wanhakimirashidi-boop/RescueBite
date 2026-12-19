@@ -26,6 +26,10 @@
                 <p class="consumer-success-message">{{ session('success') }}</p>
             @endif
 
+            @if (session('error'))
+                <p class="consumer-error-message">{{ session('error') }}</p>
+            @endif
+
             <div class="rescue-list">
                 @forelse ($reservations as $reservation)
                     <article class="rescue-card">
@@ -56,6 +60,15 @@
                             <p>Show this pickup code</p>
                             <strong>{{ $reservation->verify_code }}</strong>
                             <button class="rescue-qr-button" type="button" data-pickup-code="{{ $reservation->verify_code }}">Show QR Code</button>
+
+                            {{-- Cancel Reservation button: if the expiry time is in the future, else hide button --}}
+                            @if ($reservation->foodListing->expiry_time->isFuture())
+                                <form method="POST" action="{{ route('consumer.reservations.cancel', $reservation) }}" onsubmit="return confirm('Cancel this reservation? The portion may become available to other consumers.');">
+                                    @csrf                                                                                          {{-- confirm() will open window popup --}}
+                                    @method('PATCH')
+                                    <button class="rescue-cancel-button" type="submit">Cancel Reservation</button>
+                                </form>
+                            @endif
                         </div>
                     </article>
                 @empty
