@@ -60,6 +60,8 @@ class DemonstrateFoodListingRiskEvaluation extends Command
         $this->line('Training examples: ' . $evaluationResult['training_count']);
         $this->line('Test examples: ' . $evaluationResult['test_count']);
         $this->line('Decision tree correct: ' . $evaluationResult['correct_predictions'] . ' of ' . $evaluationResult['test_count']);
+        $this->line('Correctly identified no quantity left unreserved: ' . $evaluationResult['correct_no_unsold_predictions'] . ' of ' . $evaluationResult['test_no_unsold_count']);
+        $this->line('Correctly identified some quantity left unreserved: ' . $evaluationResult['correct_unsold_predictions'] . ' of ' . $evaluationResult['test_unsold_count']);
         $this->line('Baseline correct: ' . $evaluationResult['correct_baseline_predictions'] . ' of ' . $evaluationResult['test_count']);
         $this->line('These results do not measure accuracy on real RescueBite data.');
 

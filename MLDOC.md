@@ -92,7 +92,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 - `training-summary` = counts eligible recorded snapshots for each answer.
 - `evaluate-risk-model` = evaluates available real recorded examples; it does not save a model.
 - `train-risk-model` = evaluates and, if initial checks pass, trains and saves a model. A successful later run replaces the existing model.
-- `demonstrate-risk-evaluation` = uses generated examples **in memory only**. Its result is not real-world accuracy and does not change the report data.
+- `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.
 >

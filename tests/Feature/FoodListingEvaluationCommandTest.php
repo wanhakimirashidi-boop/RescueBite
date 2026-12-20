@@ -55,6 +55,8 @@ test('the demonstration evaluates generated examples without saving snapshots', 
         ->expectsOutput('Generated examples: 50')
         ->expectsOutput('Training examples: 40')
         ->expectsOutput('Test examples: 10')
+        ->expectsOutputToContain('Correctly identified no quantity left unreserved:')
+        ->expectsOutputToContain('Correctly identified some quantity left unreserved:')
         ->expectsOutput('These results do not measure accuracy on real RescueBite data.')
         ->assertSuccessful();
 
