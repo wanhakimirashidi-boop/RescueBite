@@ -106,10 +106,11 @@
                     <p>Predictions are estimates and do not reflect later reservations.</p>
                 </div>
 
+                {{-- error handling if model cannot be read --}}
                 @if (!$riskPredictions['model_available'])
                     <div class="admin-risk-unavailable">
                         <strong>Model not ready</strong>
-                        <p>Predictions are unavailable until a model has been trained and saved.</p>
+                        <p>Predictions are unavailable because a trained model could not be loaded.</p>
                         <p>Eligible recorded outcomes across all outlets: {{ $recordedOutcomeCount }}
                             ({{ $noUnreservedCount }} with no quantity left unreserved; {{ $someUnreservedCount }} with some quantity left unreserved).</p>
                         <p>Training also requires an evaluation using later listings.</p>

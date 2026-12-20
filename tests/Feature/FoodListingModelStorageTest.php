@@ -33,3 +33,11 @@ test('a missing model returns null and an untrained model cannot be saved', func
         ->toThrow(InvalidArgumentException::class);
     Storage::disk('local')->assertMissing('prediction-models/food-listing-risk.rbx');
 });
+
+
+test('an unreadable model is treated as unavailable', function () {
+    Storage::fake('local');
+    Storage::disk('local')->put('prediction-models/food-listing-risk.rbx', 'invalid model content');
+
+    expect(app(FoodListingModelStorageService::class)->load())->toBeNull();
+});

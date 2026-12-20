@@ -37,8 +37,15 @@ class FoodListingModelStorageService
             return null;
         }
 
-        $persistentModel = PersistentModel::load(new Filesystem($modelPath));
-        $decisionTree = $persistentModel->base();
+        // error handling if saved model cannot be read
+        try {
+            $persistentModel = PersistentModel::load(new Filesystem($modelPath));
+            $decisionTree = $persistentModel->base();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
 
         if (!$decisionTree instanceof ClassificationTree || !$decisionTree->trained()) {
             return null;

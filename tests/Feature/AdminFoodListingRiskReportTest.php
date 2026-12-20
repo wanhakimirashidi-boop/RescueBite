@@ -14,7 +14,7 @@ test('the admin report explains when the prediction model is unavailable', funct
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Predictions are unavailable until a model has been trained and saved.');
+        ->assertSee('Predictions are unavailable because a trained model could not be loaded.');
 });
 
 test('the admin report passes the outlet filter and displays a predicted outcome', function () {
@@ -93,4 +93,14 @@ test('the unavailable model message counts recorded outcomes across all outlets'
         ->assertSee('Eligible recorded outcomes across all outlets: 2')
         ->assertSee('1 with no quantity left unreserved')
         ->assertSee('1 with some quantity left unreserved');
+});
+
+test('the admin report remains available when the model file is unreadable', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    \Illuminate\Support\Facades\Storage::disk('local')->put('prediction-models/food-listing-risk.rbx', 'invalid model content');
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('Predictions are unavailable because a trained model could not be loaded.');
 });
