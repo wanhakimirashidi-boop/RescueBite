@@ -5,6 +5,7 @@
 namespace App\Services;
 
 use App\Models\FoodListingPredictionSnapshot;
+use Rubix\ML\Datasets\Labeled;
 
 class FoodListingTrainingDataService
 {
@@ -44,5 +45,38 @@ class FoodListingTrainingDataService
         }
 
         return $trainingExamples;
+    }
+
+
+    // ONLINE REPO: Rubix for Decision-Tree || we installed the whole package and uses their classes & composer will auto fin its dependencies
+    // Converts prepared examples into the samples and labels expected by Rubix ML
+    public function getLabeledDataset(): Labeled
+    {
+        $trainingExamples = $this->getTrainingExamples();   // getTrainingExamples contain snapshots (function above)
+        $samples = [];
+        $labels = [];
+
+        foreach ($trainingExamples as $trainingExample) {
+            $features = $trainingExample['features'];
+
+            $samples[] = [
+                $features['category'],
+                (float) $features['initial_quantity'],
+                $features['original_price'],
+                $features['discounted_price'],
+                $features['pickup_day_of_week'],
+            ];
+
+            $label = 'no_unsold_quantity';
+
+            if ($trainingExample['has_unsold_quantity']) {
+                $label = 'has_unsold_quantity';
+            }
+
+            $labels[] = $label;
+        }
+
+        // Pass these list to Rubix
+        return new Labeled($samples, $labels);
     }
 }

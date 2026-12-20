@@ -175,3 +175,20 @@ test('training examples separate creation details from recorded outcomes', funct
     expect($trainingExamples[0]['has_unsold_quantity'])->toBeFalse();
     expect($trainingExamples[1]['has_unsold_quantity'])->toBeTrue();
 });
+
+test('the Rubix dataset keeps samples and outcome labels in matching order', function () {
+    $noUnsoldListing = createOutcomeTestListing(now()->subMinute(), 0);
+    $unsoldListing = createOutcomeTestListing(now()->subMinute(), 2);
+    createOutcomeTestListing(now()->addHour(), 1);
+
+    $outcomeService = app(FoodListingOutcomeService::class);
+    $outcomeService->recordOutcome($noUnsoldListing);
+    $outcomeService->recordOutcome($unsoldListing);
+
+    $dataset = app(FoodListingTrainingDataService::class)->getLabeledDataset();
+
+    expect($dataset->numSamples())->toBe(2);
+    expect($dataset->sample(0)[0])->toBe('Food');
+    expect($dataset->sample(0)[1])->toBe(5.0);
+    expect($dataset->labels())->toBe(['no_unsold_quantity', 'has_unsold_quantity']);
+});
