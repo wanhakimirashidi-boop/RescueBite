@@ -97,7 +97,7 @@ class FoodListingModelEvaluationService
         if ($unsoldCount > $noUnsoldCount) {
             $baselineLabel = 'has_unsold_quantity';
         }
-        // e.g; no_unsold_quantity = 2 listings & has_unsold_quantity = 1 listing (foreach) && $baselineLabel choose the more common (average count) answers (no_unsold_quantity)
+        // e.g; baselineLabel no_unsold_quantity = 2 listings & has_unsold_quantity = 1 listing (foreach) && $baselineLabel choose the more common (average count) answers (no_unsold_quantity)
 
 
 

@@ -70,7 +70,7 @@ Last updated: 20 December 2026
 ### Priority 2: FYP Differentiators
 
 - Select and implement one feasible AI or ML waste-analysis feature using listing and reservation data.
-- Unsold-risk work in progress: creation snapshots and training eligibility tracking are implemented; outcome commands record eligible snapshots after pickup deadlines. Scheduled outcome recording is configured but requires the Laravel scheduler. Rubix ML 3.3.0, guarded decision-tree training, and a chronological holdout evaluation service are present; model storage and Admin predictions remain unfinished. Evaluation has only been checked with synthetic test examples.
+- Unsold-risk work in progress: creation snapshots and training eligibility tracking are implemented; outcome commands record eligible snapshots after pickup deadlines. Scheduled outcome recording is configured but requires the Laravel scheduler. Rubix ML 3.3.0, guarded decision-tree training, and chronological holdout evaluation are present; `php artisan food-listings:evaluate-risk-model` displays evaluation results when enough examples exist. Model storage and Admin predictions remain unfinished. Evaluation has only been checked with synthetic test examples.
 - When unsold-risk work is complete, document the user's step-by-step teaching preference in `AGENTS.md` and explain the implemented ML flow, training data, and how predictions work to the user.
 - Add predictive analytics for waste by item, vendor, category, and day of week.
 

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Services\FoodListingModelEvaluationService;
+use App\Services\FoodListingTrainingDataService;
+use Illuminate\Console\Command;
+
+class EvaluateFoodListingRiskModel extends Command
+{
+    protected $signature = 'food-listings:evaluate-risk-model';
+
+    protected $description = 'Evaluates unsold-risk predictions using recorded listing snapshots';
+
+    // Get Examples (snapshot), $testLabels (real answers), $predictions (tree's answers), and $baselineLabel (common answers)
+    public function handle(
+        FoodListingTrainingDataService $trainingDataService,
+        FoodListingModelEvaluationService $evaluationService 
+    ): int {
+        $trainingExamples = $trainingDataService->getTrainingExamples();
+        $this->info('Eligible recorded examples: ' . count($trainingExamples));
+
+        $evaluationResult = $evaluationService->evaluate($trainingExamples);
+
+        if (!$evaluationResult) {
+            $this->warn('Not enough suitable examples to evaluate the model.');
+            $this->line('Evaluation needs at least 25 examples and enough earlier examples of both outcomes.');
+
+            return Command::SUCCESS;
+        }
+
+        $this->line('Training examples: ' . $evaluationResult['training_count']);
+        $this->line('Test examples: ' . $evaluationResult['test_count']);
+        $this->line('Decision tree correct: ' . $evaluationResult['correct_predictions'] . ' of ' . $evaluationResult['test_count']);
+        $this->line('Baseline correct: ' . $evaluationResult['correct_baseline_predictions'] . ' of ' . $evaluationResult['test_count']);
+        $this->line('Baseline answer: ' . $evaluationResult['baseline_label']);
+        $this->line('A small test set does not establish real-world accuracy.');
+
+        return Command::SUCCESS;
+    }
+}
