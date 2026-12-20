@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+
+// Connect the services into 1 workflow
+
 class FoodListingModelWorkflowService
 {
     protected $trainingDataService;
@@ -21,17 +24,18 @@ class FoodListingModelWorkflowService
         $this->storageService = $storageService;
     }
 
-    // Evaluates recorded listing outcomes before training and saving a model.
+    // Evaluates recorded listing outcomes before training and saving a model
     public function trainAndSave(): string
     {
         $trainingExamples = $this->trainingDataService->getTrainingExamples();
         $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 
+        // validation 1: if not enough suitable examples
         if (!$evaluationResult) {
             return 'insufficient_data';
         }
 
-        // These initial checks do not guarantee real-world prediction accuracy.
+        // validation 2: if group has < 10 listings, or < 2 listings of either outcome
         if ($evaluationResult['test_count'] < 10
             || $evaluationResult['test_no_unsold_count'] < 2
             || $evaluationResult['test_unsold_count'] < 2
@@ -42,6 +46,7 @@ class FoodListingModelWorkflowService
         $trainingDataset = $this->trainingDataService->makeLabeledDataset($trainingExamples);
         $decisionTree = $this->trainingService->train($trainingDataset);
 
+        // validation 3: if Tree doesnt get more test answers correct than baseline
         if (!$decisionTree) {
             return 'insufficient_data';
         }
