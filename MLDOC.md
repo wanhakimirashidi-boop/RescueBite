@@ -97,3 +97,49 @@ php artisan food-listings:demonstrate-risk-evaluation
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.
 >
 > **Pickup deadline:** `food_listings.expiry_time`. **Food expiry:** `food_listings.food_expiry_at`. The ML outcome uses the pickup deadline.
+
+
+8. **How Rubix decision tree connects to RescueBite**
+
+- 🟦 **Workflow & Purpose**
+  - Rubix ML is the external PHP package. RescueBite prepares the listing information and calls Rubix; we do not edit the files in `vendor/rubix/ml`.
+  - A decision tree learns checks from the training examples. A check might be: "Is the initial quantity greater than 4?" The tree's actual checks depend on its training data.
+  - 🟩 **Example only**: initial quantity `5` -> follow a learned check -> prediction `has_unsold_quantity`. This example is not a real model result.
+
+- **RescueBite prepares the information** - [FoodListingTrainingDataService.php](app/Services/FoodListingTrainingDataService.php)
+  - `$samples` = original category, initial quantity, original price, discounted price, and pickup deadline day, in a fixed order.
+  - `$labels` = recorded answers for those samples: `no_unsold_quantity` OR `has_unsold_quantity`.
+  - `Labeled` is the Rubix dataset class that receives the matching samples and labels.
+
+```php
+return new Labeled($samples, $labels);
+```
+
+- **Rubix learns** - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php) calls [Rubix ClassificationTree.php](vendor/rubix/ml/src/Classifiers/ClassificationTree.php).
+  - `$trainingDataset` = Rubix dataset containing the selected listing samples and their recorded answers.
+  - `$decisionTree` = the Rubix model. `ClassificationTree(3)` limits the tree's maximum height to 3.
+  - Rubix `train()` checks the dataset and calls its own `grow()` method to build the tree.
+
+```php
+$decisionTree = new ClassificationTree(3);
+$decisionTree->train($trainingDataset);
+```
+
+- **Rubix predicts** - [FoodListingRiskPredictionService.php](app/Services/FoodListingRiskPredictionService.php)
+  - `$sample` = one current listing's original snapshot details in the same order as training.
+  - `Unlabeled` gives Rubix the listing details without the answer. Rubix `predict()` returns a list of predicted answers.
+  - `$predictions[0]` = the answer for this one listing: `no_unsold_quantity` OR `has_unsold_quantity`.
+
+```php
+$predictions = $decisionTree->predict(new Unlabeled([$sample]));
+return $predictions[0];
+```
+
+- 🟨 The model learns from the provided examples; it is not guaranteed to be correct. The synthetic demo follows an invented rule and does not establish accuracy for real listings.
+
+9. **Meaning of the recorded answers**
+
+- `no_unsold_quantity` = **no quantity left unreserved** at the pickup deadline (`unsold_quantity = 0`).
+- `has_unsold_quantity` = **some quantity left unreserved** at the pickup deadline (`unsold_quantity > 0`).
+- 🟨 Reserved does not mean collected: a reservation may later be unclaimed. The listing outcome and an expired reservation are different report values.
+- Evaluation's `test_no_unsold_count` and `test_unsold_count` count **listings**, not the total food quantity.

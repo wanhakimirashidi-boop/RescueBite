@@ -31,6 +31,8 @@ class EvaluateFoodListingRiskModel extends Command
 
         $this->line('Training examples: ' . $evaluationResult['training_count']);
         $this->line('Test examples: ' . $evaluationResult['test_count']);
+        $this->line('Test listings with no unsold quantity: ' . $evaluationResult['test_no_unsold_count']);
+        $this->line('Test listings with unsold quantity: ' . $evaluationResult['test_unsold_count']);
         $this->line('Decision tree correct: ' . $evaluationResult['correct_predictions'] . ' of ' . $evaluationResult['test_count']);
         $this->line('Baseline correct: ' . $evaluationResult['correct_baseline_predictions'] . ' of ' . $evaluationResult['test_count']);
         $this->line('Baseline answer: ' . $evaluationResult['baseline_label']);

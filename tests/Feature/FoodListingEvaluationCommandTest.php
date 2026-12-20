@@ -27,6 +27,8 @@ test('the evaluation command displays the tree and baseline results', function (
     $evaluationService->shouldReceive('evaluate')->once()->with([])->andReturn([
         'training_count' => 24,
         'test_count' => 6,
+        'test_no_unsold_count' => 3,
+        'test_unsold_count' => 3,
         'correct_predictions' => 4,
         'correct_baseline_predictions' => 3,
         'baseline_label' => 'no_unsold_quantity',
@@ -36,6 +38,8 @@ test('the evaluation command displays the tree and baseline results', function (
     $this->artisan('food-listings:evaluate-risk-model')
         ->expectsOutput('Training examples: 24')
         ->expectsOutput('Test examples: 6')
+        ->expectsOutput('Test listings with no unsold quantity: 3')
+        ->expectsOutput('Test listings with unsold quantity: 3')
         ->expectsOutput('Decision tree correct: 4 of 6')
         ->expectsOutput('Baseline correct: 3 of 6')
         ->assertSuccessful();
