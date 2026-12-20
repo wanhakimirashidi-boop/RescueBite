@@ -6,7 +6,7 @@ use App\Models\FoodListingPredictionSnapshot;
 use App\Services\FoodListingOutcomeService;
 use Illuminate\Console\Command;
 
-// Record the unsold outcomes for all eligible listings after their pickup deadlines
+// Record the unsold outcomes for all eligible listings AFTER their pickup deadlines
 class RecordDueFoodListingOutcomes extends Command
 {
     protected $signature = 'food-listings:record-due-outcomes';

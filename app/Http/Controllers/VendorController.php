@@ -169,8 +169,6 @@ class VendorController extends Controller
                 $foodListingData['status'] = 'active';
 
 
-                
-
                 // FOR SNAPSHOT ML FUNCTIONS
                 $foodListing = FoodListing::create($foodListingData);
 
