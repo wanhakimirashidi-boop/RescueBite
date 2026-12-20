@@ -108,6 +108,9 @@
 
                 @if (!$riskPredictions['model_available'])
                     <p class="admin-empty-note">Predictions are unavailable until a model has been trained and saved.</p>
+                    <p class="admin-empty-note">Eligible recorded outcomes across all outlets: {{ $recordedOutcomeCount }}
+                        ({{ $noUnreservedCount }} with no quantity left unreserved; {{ $someUnreservedCount }} with some quantity left unreserved).</p>
+                    <p class="admin-empty-note">Training also requires an evaluation using later listings.</p>
                 @elseif (count($riskPredictions['predictions']) === 0)
                     <p class="admin-empty-note">No eligible active listings are available for prediction.</p>
                 @else

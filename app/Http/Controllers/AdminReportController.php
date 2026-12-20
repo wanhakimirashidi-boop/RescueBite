@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FoodListing;
+use App\Models\FoodListingPredictionSnapshot;
 use App\Models\Reservation;
 use App\Models\VendorOutlet;
 use App\Services\AdminSummaryService;
@@ -29,6 +30,27 @@ class AdminReportController extends Controller
 
         // ML prediction
         $riskPredictions = $riskService->getPredictions($reportData['selectedOutletId']);
+        $recordedOutcomeCount = 0;
+        $noUnreservedCount = 0;
+        $someUnreservedCount = 0;
+
+        // if no saved prediction model or answer available, show recorded outcomes to admin dashboard
+        if (!$riskPredictions['model_available']) {                                                     // $riskPredictions = info about the prediction model & its predicted answer
+            $recordedOutcomes = FoodListingPredictionSnapshot::where('eligible_for_training', true)     // $recordedOutcomes = select past snapshots with real recorded answers from the db
+                ->whereNotNull('outcome_recorded_at')
+                ->whereNotNull('unsold_quantity');
+
+            $noUnreservedCount = (clone $recordedOutcomes)
+                ->where('unsold_quantity', 0)
+                ->count();
+
+            $someUnreservedCount = (clone $recordedOutcomes)
+                ->where('unsold_quantity', '>', 0)
+                ->count();
+            
+            // recordedOutcomes select eligible snapshots with recorded answer & sends to report.blade
+            $recordedOutcomeCount = $noUnreservedCount + $someUnreservedCount;
+        }
 
         return view('admin.reports', [
             // left 'vendorOutlets' is the same variable mentioned in reports.blade || right side $vendorOutlets is from controller variable
@@ -36,6 +58,9 @@ class AdminReportController extends Controller
             'vendorOutlets' => $vendorOutlets,
             'reportData' => $reportData,
             'riskPredictions' => $riskPredictions,
+            'recordedOutcomeCount' => $recordedOutcomeCount,
+            'noUnreservedCount' => $noUnreservedCount,
+            'someUnreservedCount' => $someUnreservedCount,
             'fromDate' => $reportData['fromDate'],
             'toDate' => $reportData['toDate'],
             'selectedOutletId' => $reportData['selectedOutletId'],
