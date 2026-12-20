@@ -41,7 +41,7 @@ function createOutcomeTestListing($deadline, $quantity, $eligibleForTraining = t
     return $listing;
 }
 
-test('an eligible listing records remaining portions only once after its deadline', function () {
+test('an eligible listing records remaining quantity only once after its deadline', function () {
     $listing = createOutcomeTestListing(now()->subMinute(), 2); // createOutcomeTestListing is a helper function (FoodListingOutcomeService.php) that creates a listing and its snapshot with the specified deadline and quantity
     $service = app(FoodListingOutcomeService::class);
 
@@ -129,4 +129,25 @@ test('the due outcomes command records eligible snapshots without changing listi
         ]);
     }
     expect($dueListing->fresh()->status)->toBe('active');
+});
+
+test('the training summary counts only eligible recorded outcomes', function () {
+    $noUnsoldListing = createOutcomeTestListing(now()->subMinute(), 0);
+    $unsoldListing = createOutcomeTestListing(now()->subMinute(), 2);
+    $ineligibleListing = createOutcomeTestListing(now()->subMinute(), 1, false);
+    createOutcomeTestListing(now()->addHour(), 1);
+
+    $service = app(FoodListingOutcomeService::class);
+    $service->recordOutcome($noUnsoldListing);
+    $service->recordOutcome($unsoldListing);
+    FoodListingPredictionSnapshot::where('food_listing_id', $ineligibleListing->id)->update([
+        'unsold_quantity' => 1,
+        'outcome_recorded_at' => now(),
+    ]);
+
+    $this->artisan('food-listings:training-summary')
+        ->expectsOutput('Eligible recorded outcomes: 2')
+        ->expectsOutput('Listings with no unsold quantity: 1')
+        ->expectsOutput('Listings with unsold quantity: 1')
+        ->assertSuccessful();
 });

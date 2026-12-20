@@ -71,6 +71,7 @@ Last updated: 20 December 2026
 
 - Select and implement one feasible AI or ML waste-analysis feature using listing and reservation data.
 - Unsold-risk work in progress: creation snapshots and training eligibility tracking are implemented; outcome commands record eligible snapshots after pickup deadlines. Scheduled outcome recording is configured but requires the Laravel scheduler. Model training, evaluation, and Admin predictions remain unfinished.
+- When unsold-risk work is complete, document the user's step-by-step teaching preference in `AGENTS.md` and explain the implemented ML flow, training data, and how predictions work to the user.
 - Add predictive analytics for waste by item, vendor, category, and day of week.
 
 ### Priority 3: Workflow Improvements
