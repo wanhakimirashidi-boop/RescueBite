@@ -33,6 +33,8 @@ class FoodListingTrainingDataService
 
             // db copies & snapshot these arrays
             $trainingExamples[] = [
+                'snapshot_created_at' => $snapshot->created_at,
+                'outcome_recorded_at' => $snapshot->outcome_recorded_at,
                 'features' => [
                     'category' => $snapshot->category,
                     'initial_quantity' => (int) $snapshot->initial_quantity,
@@ -53,6 +55,13 @@ class FoodListingTrainingDataService
     public function getLabeledDataset(): Labeled
     {
         $trainingExamples = $this->getTrainingExamples();   // getTrainingExamples contain snapshots (function above)
+
+        return $this->makeLabeledDataset($trainingExamples);
+    }
+
+    // Builds a Rubix dataset from a selected set of prepared examples.
+    public function makeLabeledDataset(array $trainingExamples): Labeled
+    {
         $samples = [];
         $labels = [];
 

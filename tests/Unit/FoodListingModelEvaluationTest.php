@@ -1,0 +1,62 @@
+<?php
+
+use App\Services\FoodListingModelEvaluationService;
+use App\Services\FoodListingModelTrainingService;
+use App\Services\FoodListingTrainingDataService;
+use Carbon\Carbon;
+
+test('evaluation keeps later examples for testing and excludes outcomes learned too late', function () {
+    $examples = [];
+    $startTime = Carbon::parse('2026-01-01 08:00:00');
+
+    for ($exampleNumber = 0; $exampleNumber < 30; $exampleNumber++) {
+        $createdAt = $startTime->copy()->addHours($exampleNumber);
+        $hasUnsoldQuantity = false;
+        $initialQuantity = 1;
+
+        if ($exampleNumber % 2 === 1) {
+            $hasUnsoldQuantity = true;
+            $initialQuantity = 8;
+        }
+
+        $outcomeRecordedAt = $createdAt->copy()->addMinutes(30);
+
+        if ($exampleNumber === 0) {
+            $outcomeRecordedAt = $startTime->copy()->addHours(25);
+        }
+
+        $examples[] = [
+            'snapshot_created_at' => $createdAt,
+            'outcome_recorded_at' => $outcomeRecordedAt,
+            'features' => [
+                'category' => 'Food',
+                'initial_quantity' => $initialQuantity,
+                'original_price' => 10.0,
+                'discounted_price' => 5.0,
+                'pickup_day_of_week' => 1,
+            ],
+            'has_unsold_quantity' => $hasUnsoldQuantity,
+        ];
+    }
+
+    $evaluationService = new FoodListingModelEvaluationService(
+        new FoodListingTrainingDataService(),
+        new FoodListingModelTrainingService()
+    );
+    $result = $evaluationService->evaluate($examples);
+
+    expect($result)->not->toBeNull();
+    expect($result['training_count'])->toBe(23);
+    expect($result['test_count'])->toBe(6);
+    expect($result['correct_predictions'])->toBe(6);
+    expect($result['correct_baseline_predictions'])->toBe(3);
+});
+
+test('evaluation stops when too few examples are available', function () {
+    $evaluationService = new FoodListingModelEvaluationService(
+        new FoodListingTrainingDataService(),
+        new FoodListingModelTrainingService()
+    );
+
+    expect($evaluationService->evaluate([]))->toBeNull();
+});
