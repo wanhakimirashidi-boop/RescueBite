@@ -107,10 +107,13 @@
                 </div>
 
                 @if (!$riskPredictions['model_available'])
-                    <p class="admin-empty-note">Predictions are unavailable until a model has been trained and saved.</p>
-                    <p class="admin-empty-note">Eligible recorded outcomes across all outlets: {{ $recordedOutcomeCount }}
-                        ({{ $noUnreservedCount }} with no quantity left unreserved; {{ $someUnreservedCount }} with some quantity left unreserved).</p>
-                    <p class="admin-empty-note">Training also requires an evaluation using later listings.</p>
+                    <div class="admin-risk-unavailable">
+                        <strong>Model not ready</strong>
+                        <p>Predictions are unavailable until a model has been trained and saved.</p>
+                        <p>Eligible recorded outcomes across all outlets: {{ $recordedOutcomeCount }}
+                            ({{ $noUnreservedCount }} with no quantity left unreserved; {{ $someUnreservedCount }} with some quantity left unreserved).</p>
+                        <p>Training also requires an evaluation using later listings.</p>
+                    </div>
                 @elseif (count($riskPredictions['predictions']) === 0)
                     <p class="admin-empty-note">No eligible active listings are available for prediction.</p>
                 @else
@@ -132,9 +135,9 @@
                                         <td>{{ $riskPrediction['food_listing']->expiry_time->format('d M Y, g:i A') }}</td>
                                         <td>
                                             @if ($riskPrediction['prediction'] === 'has_unsold_quantity')
-                                                Predicted: Some quantity left unreserved
+                                                <span class="admin-risk-label admin-risk-label-unsold">Predicted: Some quantity left unreserved</span>
                                             @elseif ($riskPrediction['prediction'] === 'no_unsold_quantity')
-                                                Predicted: No quantity left unreserved
+                                                <span class="admin-risk-label admin-risk-label-reserved">Predicted: No quantity left unreserved</span>
                                             @endif
                                         </td>
                                     </tr>
