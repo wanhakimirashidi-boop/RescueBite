@@ -6,6 +6,10 @@ use App\Models\User;
 use App\Models\VendorOutlet;
 use App\Services\FoodListingOutcomeService;
 use App\Services\FoodListingTrainingDataService;
+use App\Services\FoodListingRiskPredictionService;
+use App\Services\FoodListingModelTrainingService;
+use Rubix\ML\Classifiers\ClassificationTree;
+use Rubix\ML\Datasets\Labeled;
 
 function createOutcomeTestListing($deadline, $quantity, $eligibleForTraining = true)
 {
@@ -191,4 +195,55 @@ test('the Rubix dataset keeps samples and outcome labels in matching order', fun
     expect($dataset->sample(0)[0])->toBe('Food');
     expect($dataset->sample(0)[1])->toBe(5.0);
     expect($dataset->labels())->toBe(['no_unsold_quantity', 'has_unsold_quantity']);
+});
+
+test('a trained tree can predict using the original listing snapshot', function () {
+    $listing = createOutcomeTestListing(now()->addHour(), 3);
+    $snapshot = FoodListingPredictionSnapshot::where('food_listing_id', $listing->id)->firstOrFail();
+    $samples = [];
+    $labels = [];
+
+    for ($exampleNumber = 0; $exampleNumber < 20; $exampleNumber++) {
+        $quantity = 1.0;
+        $label = 'no_unsold_quantity';
+
+        if ($exampleNumber >= 10) {
+            $quantity = 8.0;
+            $label = 'has_unsold_quantity';
+        }
+
+        $samples[] = ['Food', $quantity, 10.0, 5.0, 1];
+        $labels[] = $label;
+    }
+
+    $tree = app(FoodListingModelTrainingService::class)->train(new Labeled($samples, $labels));
+    $prediction = app(FoodListingRiskPredictionService::class)->predict($tree, $snapshot);
+
+    expect($prediction)->toBeIn(['no_unsold_quantity', 'has_unsold_quantity']);
+    expect($snapshot->initial_quantity)->toBe(5);
+    expect($listing->quantity)->toBe(3);
+});
+
+test('prediction skips untrained models and listings that cannot be predicted', function () {
+    $listing = createOutcomeTestListing(now()->addHour(), 2);
+    $snapshot = FoodListingPredictionSnapshot::where('food_listing_id', $listing->id)->firstOrFail();
+    $predictionService = app(FoodListingRiskPredictionService::class);
+
+    expect($predictionService->predict(new ClassificationTree(), $snapshot))->toBeNull();
+
+    $samples = array_merge(array_fill(0, 10, [1.0]), array_fill(0, 10, [8.0]));
+    $labels = array_merge(array_fill(0, 10, 'no_unsold_quantity'), array_fill(0, 10, 'has_unsold_quantity'));
+    $tree = app(FoodListingModelTrainingService::class)->train(new Labeled($samples, $labels));
+
+    $snapshot->eligible_for_training = false;
+    expect($predictionService->predict($tree, $snapshot))->toBeNull();
+
+    $snapshot->eligible_for_training = true;
+    $snapshot->pickup_deadline_at = now()->subMinute();
+    expect($predictionService->predict($tree, $snapshot))->toBeNull();
+
+    $snapshot->pickup_deadline_at = $listing->expiry_time;
+    $listing->quantity = 0;
+    $snapshot->setRelation('foodListing', $listing);
+    expect($predictionService->predict($tree, $snapshot))->toBeNull();
 });

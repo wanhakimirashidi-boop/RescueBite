@@ -35,18 +35,36 @@ class FoodListingTrainingDataService
             $trainingExamples[] = [
                 'snapshot_created_at' => $snapshot->created_at,
                 'outcome_recorded_at' => $snapshot->outcome_recorded_at,
-                'features' => [
-                    'category' => $snapshot->category,
-                    'initial_quantity' => (int) $snapshot->initial_quantity,
-                    'original_price' => (float) $snapshot->original_price,
-                    'discounted_price' => (float) $snapshot->discounted_price,
-                    'pickup_day_of_week' => $snapshot->pickup_deadline_at->dayOfWeek,
-                ],
+                'features' => $this->getSnapshotFeatures($snapshot),
                 'has_unsold_quantity' => $hasUnsoldQuantity,
             ];
         }
 
         return $trainingExamples;
+    }
+
+    // Reads details saved when vendor created listing
+    public function getSnapshotFeatures(FoodListingPredictionSnapshot $snapshot): array
+    {
+        return [
+            'category' => $snapshot->category,
+            'initial_quantity' => (int) $snapshot->initial_quantity,
+            'original_price' => (float) $snapshot->original_price,
+            'discounted_price' => (float) $snapshot->discounted_price,
+            'pickup_day_of_week' => $snapshot->pickup_deadline_at->dayOfWeek,
+        ];
+    }
+
+    // Uses the same feature IN ORDER for training examples and new predictions
+    public function makeSample(array $features): array
+    {
+        return [
+            $features['category'],
+            (float) $features['initial_quantity'],
+            $features['original_price'],
+            $features['discounted_price'],
+            $features['pickup_day_of_week'],
+        ];
     }
 
 
@@ -68,13 +86,7 @@ class FoodListingTrainingDataService
         foreach ($trainingExamples as $trainingExample) {
             $features = $trainingExample['features'];
 
-            $samples[] = [
-                $features['category'],
-                (float) $features['initial_quantity'],
-                $features['original_price'],
-                $features['discounted_price'],
-                $features['pickup_day_of_week'],
-            ];
+            $samples[] = $this->makeSample($features);
 
             $label = 'no_unsold_quantity';
 
