@@ -30,6 +30,8 @@ test('the evaluation command displays the tree and baseline results', function (
         'test_no_unsold_count' => 3,
         'test_unsold_count' => 3,
         'correct_predictions' => 4,
+        'correct_no_unsold_predictions' => 3,
+        'correct_unsold_predictions' => 1,
         'correct_baseline_predictions' => 3,
         'baseline_label' => 'no_unsold_quantity',
     ]);
@@ -41,6 +43,8 @@ test('the evaluation command displays the tree and baseline results', function (
         ->expectsOutput('Test listings with no quantity left unreserved: 3')
         ->expectsOutput('Test listings with some quantity left unreserved: 3')
         ->expectsOutput('Decision tree correct: 4 of 6')
+        ->expectsOutput('Correctly identified no quantity left unreserved: 3 of 3')
+        ->expectsOutput('Correctly identified some quantity left unreserved: 1 of 3')
         ->expectsOutput('Baseline correct: 3 of 6')
         ->assertSuccessful();
 });

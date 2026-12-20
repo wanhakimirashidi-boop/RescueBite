@@ -108,6 +108,8 @@ class FoodListingModelEvaluationService
         // COUNT THE CORRECT ANSWERS (no_unsold_quantity & has_unsold_quantity)
         $correctPredictions = 0;
         $correctBaselinePredictions = 0;
+        $correctNoUnsoldPredictions = 0;
+        $correctUnsoldPredictions = 0;
         $testNoUnsoldCount = 0;
         $testUnsoldCount = 0;
 
@@ -120,6 +122,11 @@ class FoodListingModelEvaluationService
 
             if ($predictions[$i] === $testLabel) {      // $predictions = tree's answer && $testLabel = real answers
                 $correctPredictions++;
+                if ($testLabel === 'has_unsold_quantity') {
+                    $correctUnsoldPredictions++;
+                } else {
+                    $correctNoUnsoldPredictions++;
+                }
             }
             // count the CORRECT TREE'S ANSWER
 
@@ -134,6 +141,8 @@ class FoodListingModelEvaluationService
             'training_count' => $trainingDataset->numSamples(),
             'test_count' => $testDataset->numSamples(),
             'correct_predictions' => $correctPredictions,
+            'correct_no_unsold_predictions' => $correctNoUnsoldPredictions,
+            'correct_unsold_predictions' => $correctUnsoldPredictions,
             'correct_baseline_predictions' => $correctBaselinePredictions,
             'baseline_label' => $baselineLabel,
             'test_no_unsold_count' => $testNoUnsoldCount,
