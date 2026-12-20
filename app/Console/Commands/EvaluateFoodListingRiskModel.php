@@ -12,7 +12,7 @@ class EvaluateFoodListingRiskModel extends Command
 
     protected $description = 'Evaluates unsold-risk predictions using recorded listing snapshots';
 
-    // Get Examples (snapshot), $testLabels (real answers), $predictions (tree's answers), and $baselineLabel (common answers)
+    // Get trainingExample (snapshot), $testLabels (real answers), $predictions (tree's answers), and $baselineLabel (common answers)
     public function handle(
         FoodListingTrainingDataService $trainingDataService,
         FoodListingModelEvaluationService $evaluationService 

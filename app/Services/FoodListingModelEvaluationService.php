@@ -17,6 +17,9 @@ class FoodListingModelEvaluationService
         $this->modelTrainingService = $modelTrainingService;
     }
 
+// FLOW IS: Get $traningExample (snapshot), $testLabels (real answers), $predictions (tree's answers), and $baselineLabel (common answers)
+
+
     // Takes the oldest examples as candidate for training
     public function evaluate(array $trainingExamples): ?array
     {

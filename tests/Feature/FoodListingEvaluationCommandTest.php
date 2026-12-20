@@ -40,3 +40,16 @@ test('the evaluation command displays the tree and baseline results', function (
         ->expectsOutput('Baseline correct: 3 of 6')
         ->assertSuccessful();
 });
+
+test('the demonstration evaluates generated examples without saving snapshots', function () {
+    $this->artisan('food-listings:demonstrate-risk-evaluation')
+        ->expectsOutput('DEMONSTRATION ONLY: Generated examples are not real listing history.')
+        ->expectsOutput('Generated examples: 50')
+        ->expectsOutput('Training examples: 40')
+        ->expectsOutput('Test examples: 10')
+        ->expectsOutput('These results do not measure accuracy on real RescueBite data.')
+        ->assertSuccessful();
+
+    $this->assertDatabaseCount('food_listing_prediction_snapshots', 0);
+    $this->assertDatabaseCount('food_listings', 0);
+});
