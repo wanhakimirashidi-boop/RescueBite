@@ -50,6 +50,8 @@ test('evaluation keeps later examples for testing and excludes outcomes learned 
     expect($result['test_count'])->toBe(6);
     expect($result['correct_predictions'])->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(6);
     expect($result['correct_baseline_predictions'])->toBe(3);
+    expect($result['test_no_unsold_count'])->toBe(3);
+    expect($result['test_unsold_count'])->toBe(3);
 });
 
 test('evaluation stops when too few examples are available', function () {

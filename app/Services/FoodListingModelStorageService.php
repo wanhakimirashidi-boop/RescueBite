@@ -14,10 +14,13 @@ class FoodListingModelStorageService
     // Saves a trained decision tree to the application's private local storage.
     public function save(ClassificationTree $decisionTree): void
     {
+        // check if $decisionTree has been trained
         if (!$decisionTree->trained()) {
             throw new InvalidArgumentException('The decision tree must be trained before it can be saved.');
         }
 
+        // and save into Rubix private storage
+        
         $modelPath = Storage::disk('local')->path('prediction-models/food-listing-risk.rbx');
         File::ensureDirectoryExists(dirname($modelPath));
 
@@ -25,7 +28,7 @@ class FoodListingModelStorageService
         $persistentModel->save();
     }
 
-    // Loads the previously saved decision tree, or returns null if no model exists.
+    // Loads the previously saved decision tree, or returns null if no model exists
     public function load(): ?ClassificationTree
     {
         $modelPath = Storage::disk('local')->path('prediction-models/food-listing-risk.rbx');

@@ -108,8 +108,16 @@ class FoodListingModelEvaluationService
         // COUNT THE CORRECT ANSWERS (no_unsold_quantity & has_unsold_quantity)
         $correctPredictions = 0;
         $correctBaselinePredictions = 0;
+        $testNoUnsoldCount = 0;
+        $testUnsoldCount = 0;
 
         foreach ($testLabels as $i => $testLabel) {
+            if ($testLabel === 'has_unsold_quantity') {
+                $testUnsoldCount++;
+            } else {
+                $testNoUnsoldCount++;
+            }
+
             if ($predictions[$i] === $testLabel) {      // $predictions = tree's answer && $testLabel = real answers
                 $correctPredictions++;
             }
@@ -128,6 +136,8 @@ class FoodListingModelEvaluationService
             'correct_predictions' => $correctPredictions,
             'correct_baseline_predictions' => $correctBaselinePredictions,
             'baseline_label' => $baselineLabel,
+            'test_no_unsold_count' => $testNoUnsoldCount,
+            'test_unsold_count' => $testUnsoldCount,
         ];
     }
 }
