@@ -45,7 +45,7 @@ $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 - [FoodListingModelEvaluationService.php](app/Services/FoodListingModelEvaluationService.php): older examples are candidates for training; newer examples are kept for testing. Earlier outcomes recorded after the test period started are excluded from training.
 - `$testLabels` = real test answers; `$predictions` = tree answers; `$baselineLabel` = most common **training** answer, used as a simple comparison.
 - 🟩 **Example**: tree gets `4 of 6` correct; baseline gets `3 of 6` correct.
-- 🟨 Evaluation checks require at least 10 test examples, at least 2 of each answer, and a tree score above the baseline. These initial checks do **not** guarantee real-world accuracy.
+- 🟨 Evaluation checks require at least 10 test examples, at least 2 of each answer, at least one correct prediction for each outcome, and a tree score above the baseline. These initial checks do **not** guarantee real-world accuracy.
 - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php): receives `$trainingDataset`, trains Rubix `ClassificationTree`, and returns `$decisionTree`.
 - After evaluation passes, the workflow trains a **new** tree using all eligible recorded examples; it is not the exact tree used during evaluation.
 - [FoodListingModelStorageService.php](app/Services/FoodListingModelStorageService.php): saves `$decisionTree` and loads it later from `storage/app/private/prediction-models/food-listing-risk.rbx`.
