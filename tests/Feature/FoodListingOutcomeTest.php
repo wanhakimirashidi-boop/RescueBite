@@ -152,8 +152,10 @@ test('the training summary counts only eligible recorded outcomes', function () 
 
     $this->artisan('food-listings:training-summary')
         ->expectsOutput('Eligible recorded outcomes: 2')
-        ->expectsOutput('No quantity left: 1')
-        ->expectsOutput('At least one quantity left: 1')
+        ->expectsOutput('No quantity left unreserved: 1')
+        ->expectsOutput('Some quantity left unreserved: 1')
+        ->expectsOutput('Eligible snapshots waiting for an outcome: 1')
+        ->expectsOutput('Snapshots not eligible for training: 1')
         ->assertSuccessful();
 });
 
