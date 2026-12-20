@@ -129,9 +129,9 @@
                                         <td>{{ $riskPrediction['food_listing']->expiry_time->format('d M Y, g:i A') }}</td>
                                         <td>
                                             @if ($riskPrediction['prediction'] === 'has_unsold_quantity')
-                                                Unsold quantity predicted
+                                                Predicted: Some quantity left unreserved
                                             @elseif ($riskPrediction['prediction'] === 'no_unsold_quantity')
-                                                No unsold quantity predicted
+                                                Predicted: No quantity left unreserved
                                             @endif
                                         </td>
                                     </tr>

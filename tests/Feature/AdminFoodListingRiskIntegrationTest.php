@@ -67,5 +67,5 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
         ->assertOk()
         ->assertSee('Selected Meal')
         ->assertDontSee('Other Meal')
-        ->assertSee('quantity predicted');
+        ->assertSee('quantity left unreserved');
 });

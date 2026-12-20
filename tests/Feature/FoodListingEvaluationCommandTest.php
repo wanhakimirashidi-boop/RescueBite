@@ -38,8 +38,8 @@ test('the evaluation command displays the tree and baseline results', function (
     $this->artisan('food-listings:evaluate-risk-model')
         ->expectsOutput('Training examples: 24')
         ->expectsOutput('Test examples: 6')
-        ->expectsOutput('Test listings with no unsold quantity: 3')
-        ->expectsOutput('Test listings with unsold quantity: 3')
+        ->expectsOutput('Test listings with no quantity left unreserved: 3')
+        ->expectsOutput('Test listings with some quantity left unreserved: 3')
         ->expectsOutput('Decision tree correct: 4 of 6')
         ->expectsOutput('Baseline correct: 3 of 6')
         ->assertSuccessful();
