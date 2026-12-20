@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FoodListingPredictionSnapshot;
+
+class AdminFoodListingRiskService
+{
+    protected $modelStorageService;
+    protected $predictionService;
+
+    public function __construct(
+        FoodListingModelStorageService $modelStorageService,
+        FoodListingRiskPredictionService $predictionService
+    ) {
+        $this->modelStorageService = $modelStorageService;
+        $this->predictionService = $predictionService;
+    }
+
+    // Prepares predictions for active listings, optionally limited to one outlet
+    public function getPredictions($outletId = null): array
+    {
+        // load the saved $decisionTree (has_unsold OR no_unsold_quantity)
+        $decisionTree = $this->modelStorageService->load();
+
+        if (!$decisionTree) {
+            return ['model_available' => false, 'predictions' => []];
+        }
+
+        // find eligible active lisitng snapshots
+        $snapshots = FoodListingPredictionSnapshot::with('foodListing.vendorOutlet')
+            ->where('eligible_for_training', true)
+            ->whereNull('outcome_recorded_at')
+            ->where('pickup_deadline_at', '>', now())
+            ->whereHas('foodListing', function ($listingQuery) use ($outletId) {
+                $listingQuery->whereNull('deleted_at')
+                    ->where('status', 'active')
+                    ->where('quantity', '>', 0);
+
+                if ($outletId) {
+                    $listingQuery->where('vendor_outlet_id', $outletId);
+                }
+            })
+            ->orderBy('pickup_deadline_at')
+            ->get();
+
+
+        $predictions = [];
+
+        // ask prediction service about each snapshot
+        foreach ($snapshots as $snapshot) {
+            $prediction = $this->predictionService->predict($decisionTree, $snapshot);
+
+            if ($prediction) {
+                $predictions[] = [
+                    'food_listing' => $snapshot->foodListing,
+                    'prediction' => $prediction,
+                ];
+            }
+        }
+
+        // return the listing and its predicted answer
+        return ['model_available' => true, 'predictions' => $predictions];
+    }
+}

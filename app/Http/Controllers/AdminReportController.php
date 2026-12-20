@@ -6,6 +6,7 @@ use App\Models\FoodListing;
 use App\Models\Reservation;
 use App\Models\VendorOutlet;
 use App\Services\AdminSummaryService;
+use App\Services\AdminFoodListingRiskService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -20,17 +21,21 @@ class AdminReportController extends Controller
     }
 
     // this function is called when user click "Reports" tab or submit filters in admin/reports.blade, referring to web.php GET (/admin/reports)
-    public function reports(Request $request)   // Request $request = to get the filter inputs from admin/reports.blade (from_date, to_date, outlet_id)
+    public function reports(Request $request, AdminFoodListingRiskService $riskService)   // Request $request = to get the filter inputs from admin/reports.blade (from_date, to_date, outlet_id)
     {
         $summaryStatistics = $this->adminSummaryService->getSummaryStatistics();
         $vendorOutlets = VendorOutlet::orderByRaw('LOWER(outlet_name) ASC')->get(); // to view the dropdown in alphatical order
         $reportData = $this->buildReportData($request);
+
+        // ML prediction
+        $riskPredictions = $riskService->getPredictions($reportData['selectedOutletId']);
 
         return view('admin.reports', [
             // left 'vendorOutlets' is the same variable mentioned in reports.blade || right side $vendorOutlets is from controller variable
             'summaryStatistics' => $summaryStatistics,
             'vendorOutlets' => $vendorOutlets,
             'reportData' => $reportData,
+            'riskPredictions' => $riskPredictions,
             'fromDate' => $reportData['fromDate'],
             'toDate' => $reportData['toDate'],
             'selectedOutletId' => $reportData['selectedOutletId'],

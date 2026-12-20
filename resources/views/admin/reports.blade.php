@@ -98,6 +98,50 @@
                 </div>
             </section>
 
+            {{-- Ml Unsold Risk Predictions --}}
+            <section class="admin-card admin-light-card admin-light-card-purple" aria-labelledby="unsold-predictions-title">
+                <div class="admin-card-header">
+                    <h2 id="unsold-predictions-title">Unsold Quantity Predictions</h2>
+                    <p>Estimates use original listing details. The outlet filter applies; the historical date filters do not.</p>
+                    <p>Predictions are estimates and do not reflect later reservations.</p>
+                </div>
+
+                @if (!$riskPredictions['model_available'])
+                    <p class="admin-empty-note">Predictions are unavailable until a model has been trained and saved.</p>
+                @elseif (count($riskPredictions['predictions']) === 0)
+                    <p class="admin-empty-note">No eligible active listings are available for prediction.</p>
+                @else
+                    <div class="admin-table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Listing</th>
+                                    <th>Outlet</th>
+                                    <th>Pickup Deadline</th>
+                                    <th>Predicted Outcome</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($riskPredictions['predictions'] as $riskPrediction)
+                                    <tr>
+                                        <td>{{ $riskPrediction['food_listing']->item_name }}</td>
+                                        <td>{{ $riskPrediction['food_listing']->vendorOutlet->outlet_name }}</td>
+                                        <td>{{ $riskPrediction['food_listing']->expiry_time->format('d M Y, g:i A') }}</td>
+                                        <td>
+                                            @if ($riskPrediction['prediction'] === 'has_unsold_quantity')
+                                                Unsold quantity predicted
+                                            @elseif ($riskPrediction['prediction'] === 'no_unsold_quantity')
+                                                No unsold quantity predicted
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
             <section class="admin-card admin-light-card admin-light-card-green" aria-labelledby="outlet-savings-title">
                 <div class="admin-card-header">
                     <h2 id="outlet-savings-title">Outlet Savings &amp; Waste Breakdown</h2>
