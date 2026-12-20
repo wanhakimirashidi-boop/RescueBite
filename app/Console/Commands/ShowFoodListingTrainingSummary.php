@@ -18,14 +18,14 @@ class ShowFoodListingTrainingSummary extends Command
             ->whereNotNull('outcome_recorded_at')
             ->whereNotNull('unsold_quantity');
 
-        // count the number how many sold and unsold quantity
+        // count how many items has been completely reserved & not/partially reserved & display the counts
         $NoUnsoldCount = (clone $eligibleOutcomes)->where('unsold_quantity', 0)->count();
         $UnsoldCount = (clone $eligibleOutcomes)->where('unsold_quantity', '>', 0)->count();
         $totalCount = $NoUnsoldCount + $UnsoldCount;
 
         $this->info('Eligible recorded outcomes: ' . $totalCount);
-        $this->line('No portions left: ' . $NoUnsoldCount);
-        $this->line('At least one portion left: ' . $UnsoldCount);
+        $this->line('No quantity left: ' . $NoUnsoldCount);
+        $this->line('At least one quantity left: ' . $UnsoldCount);
 
         return Command::SUCCESS;
     }

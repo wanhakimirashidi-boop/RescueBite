@@ -5,6 +5,7 @@ use App\Models\FoodListingPredictionSnapshot;
 use App\Models\User;
 use App\Models\VendorOutlet;
 use App\Services\FoodListingOutcomeService;
+use App\Services\FoodListingTrainingDataService;
 
 function createOutcomeTestListing($deadline, $quantity, $eligibleForTraining = true)
 {
@@ -147,7 +148,30 @@ test('the training summary counts only eligible recorded outcomes', function () 
 
     $this->artisan('food-listings:training-summary')
         ->expectsOutput('Eligible recorded outcomes: 2')
-        ->expectsOutput('Listings with no unsold quantity: 1')
-        ->expectsOutput('Listings with unsold quantity: 1')
+        ->expectsOutput('No quantity left: 1')
+        ->expectsOutput('At least one quantity left: 1')
         ->assertSuccessful();
+});
+
+test('training examples separate creation details from recorded outcomes', function () {
+    $noUnsoldListing = createOutcomeTestListing(now()->subMinute(), 0);
+    $unsoldListing = createOutcomeTestListing(now()->subMinute(), 2);
+    createOutcomeTestListing(now()->addHour(), 1);
+    $ineligibleListing = createOutcomeTestListing(now()->subMinute(), 1, false);
+
+    $outcomeService = app(FoodListingOutcomeService::class);
+    $outcomeService->recordOutcome($noUnsoldListing);
+    $outcomeService->recordOutcome($unsoldListing);
+    FoodListingPredictionSnapshot::where('food_listing_id', $ineligibleListing->id)->update([
+        'unsold_quantity' => 1,
+        'outcome_recorded_at' => now(),
+    ]);
+
+    $trainingExamples = app(FoodListingTrainingDataService::class)->getTrainingExamples();
+
+    expect($trainingExamples)->toHaveCount(2);
+    expect($trainingExamples[0]['features']['initial_quantity'])->toBe(5);
+    expect($trainingExamples[0]['features'])->not->toHaveKey('unsold_quantity');
+    expect($trainingExamples[0]['has_unsold_quantity'])->toBeFalse();
+    expect($trainingExamples[1]['has_unsold_quantity'])->toBeTrue();
 });
