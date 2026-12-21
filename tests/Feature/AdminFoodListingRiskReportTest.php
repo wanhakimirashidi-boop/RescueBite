@@ -177,10 +177,12 @@ test('the report displays the evaluation counts from the same training attempt',
 
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Correct predictions: 11 of 19 listings.')
-        ->assertSee('Simple baseline: 11 of 19 listings.')
-        ->assertSee('Best possible when matching listing details receive the same prediction: 11 of 19 listings.')
-        ->assertSee('Correctly identified some quantity left unreserved: 0 of 8 listings.');
+        ->assertSee('Correct predictions')
+        ->assertSee('Baseline correct')
+        ->assertSee('11 of 19')
+        ->assertSee('Best possible with identical listing details: 11 of 19.')
+        ->assertSee('Some unreserved identified')
+        ->assertSee('0 of 8');
 });
 
 

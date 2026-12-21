@@ -186,12 +186,14 @@
                 @if (session('risk_training_evaluation'))
                     <div class="admin-risk-unavailable">
                         <strong>Latest training test</strong>
-                        <p>Correct predictions: {{ session('risk_training_evaluation')['correct_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }} listings.</p>
-                        <p>Simple baseline: {{ session('risk_training_evaluation')['correct_baseline_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }} listings.</p>
-                        <p>Best possible when matching listing details receive the same prediction: {{ session('risk_training_evaluation')['matching_input_max_correct'] }} of {{ session('risk_training_evaluation')['test_count'] }} listings.</p>
-                        <p>Correctly identified no quantity left unreserved: {{ session('risk_training_evaluation')['correct_no_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_no_unsold_count'] }} listings.</p>
-                        <p>Correctly identified some quantity left unreserved: {{ session('risk_training_evaluation')['correct_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_unsold_count'] }} listings.</p>
-                        <p>These results are from this training attempt and do not guarantee future accuracy.</p>
+                        <div class="admin-risk-test-results" aria-label="Latest training test results">
+                            <div><span>Correct predictions</span><strong>{{ session('risk_training_evaluation')['correct_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }}</strong></div>
+                            <div><span>Baseline correct</span><strong>{{ session('risk_training_evaluation')['correct_baseline_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }}</strong></div>
+                            <div><span>Fully reserved identified</span><strong>{{ session('risk_training_evaluation')['correct_no_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_no_unsold_count'] }}</strong></div>
+                            <div><span>Some unreserved identified</span><strong>{{ session('risk_training_evaluation')['correct_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_unsold_count'] }}</strong></div>
+                        </div>
+                        <p class="admin-risk-note">Best possible with identical listing details: {{ session('risk_training_evaluation')['matching_input_max_correct'] }} of {{ session('risk_training_evaluation')['test_count'] }}. Listings with identical inputs receive the same prediction.</p>
+                        <p class="admin-risk-note">The baseline predicts the most common training outcome. Results do not guarantee future accuracy.</p>
                     </div>
                 @endif
 
