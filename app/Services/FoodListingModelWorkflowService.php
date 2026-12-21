@@ -22,30 +22,34 @@ class FoodListingModelWorkflowService
     }
 
     // Evaluates recorded listing outcomes before training and saving a model
-    public function trainAndSave(): string
+    public function trainAndSave(): array
     {
         $trainingExamples = $this->trainingDataService->getTrainingExamples();
         $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 
         // validation 1: if not enough suitable examples
         if (!$evaluationResult) {
-            return 'insufficient_data';
+            return ['status' => 'insufficient_data', 'evaluation' => null];
         }
+
+        // Keep the evaluation counts separate from the trained tree.
+        $evaluationMetrics = $evaluationResult;         // return $trainingResult with status & evaluation counts
+        unset($evaluationMetrics['decision_tree']);
 
         // validation 2: if group has < 10 listings, or < 2 listings of either outcome
         if ($evaluationResult['test_count'] < 10
             || $evaluationResult['test_no_unsold_count'] < 2
             || $evaluationResult['test_unsold_count'] < 2) {
-            return 'insufficient_test_examples';
+            return ['status' => 'insufficient_test_examples', 'evaluation' => $evaluationMetrics];
         }
 
         if ($evaluationResult['correct_no_unsold_predictions'] < 1
             || $evaluationResult['correct_unsold_predictions'] < 1) {
-            return 'missed_outcome';
+            return ['status' => 'missed_outcome', 'evaluation' => $evaluationMetrics];
         }
 
         if ($evaluationResult['correct_predictions'] <= $evaluationResult['correct_baseline_predictions']) {
-            return 'baseline_not_exceeded';
+            return ['status' => 'baseline_not_exceeded', 'evaluation' => $evaluationMetrics];
         }
 
         // Save the same tree that answered the evaluation questions
@@ -54,11 +58,11 @@ class FoodListingModelWorkflowService
         // validation 3: if Tree doesnt get more test answers correct than baseline
         // Baseline comparison is checked in validation 2; this guard checks the tree exists
         if (!$decisionTree) {
-            return 'insufficient_data';
+            return ['status' => 'insufficient_data', 'evaluation' => $evaluationMetrics];
         }
 
         $this->storageService->save($decisionTree);
 
-        return 'model_saved';
+        return ['status' => 'model_saved', 'evaluation' => $evaluationMetrics];
     }
 }

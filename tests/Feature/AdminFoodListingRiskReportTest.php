@@ -111,7 +111,7 @@ test('the admin report remains available when the model file is unreadable', fun
 
 test('an admin can train the model from the report and see the result', function () {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn('model_saved');
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn(['status' => 'model_saved', 'evaluation' => null]);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $admin = User::factory()->create(['role' => 'admin']);
@@ -122,7 +122,7 @@ test('an admin can train the model from the report and see the result', function
 
 test('the report explains why the model was not saved', function (string $workflowResult, string $expectedMessage) {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn($workflowResult);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn(['status' => $workflowResult, 'evaluation' => null]);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $admin = User::factory()->create(['role' => 'admin']);
@@ -147,4 +147,33 @@ test('only admins can start training from the report', function () {
 
     $vendor = User::factory()->create(['role' => 'vendor']);
     $this->actingAs($vendor)->post(route('admin.reports.train-risk-model'))->assertRedirect(route('vendor.dashboard'));
+});
+
+
+test('the report displays the evaluation counts from the same training attempt', function () {
+    $evaluationMetrics = [
+        'test_count' => 19,
+        'correct_predictions' => 11,
+        'correct_baseline_predictions' => 11,
+        'correct_no_unsold_predictions' => 11,
+        'test_no_unsold_count' => 11,
+        'correct_unsold_predictions' => 0,
+        'test_unsold_count' => 8,
+    ];
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn([
+        'status' => 'missed_outcome',
+        'evaluation' => $evaluationMetrics,
+    ]);
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.train-risk-model'))
+        ->assertSessionHas('risk_training_evaluation', $evaluationMetrics);
+
+    $this->actingAs($admin)->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('Correct predictions: 11 of 19 listings.')
+        ->assertSee('Simple baseline: 11 of 19 listings.')
+        ->assertSee('Correctly identified some quantity left unreserved: 0 of 8 listings.');
 });

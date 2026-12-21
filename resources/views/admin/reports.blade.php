@@ -121,6 +121,17 @@
                     <p class="admin-error-message" role="alert">{{ session('risk_training_error') }}</p>
                 @endif
 
+                @if (session('risk_training_evaluation'))
+                    <div class="admin-risk-unavailable">
+                        <strong>Latest training test</strong>
+                        <p>Correct predictions: {{ session('risk_training_evaluation')['correct_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }} listings.</p>
+                        <p>Simple baseline: {{ session('risk_training_evaluation')['correct_baseline_predictions'] }} of {{ session('risk_training_evaluation')['test_count'] }} listings.</p>
+                        <p>Correctly identified no quantity left unreserved: {{ session('risk_training_evaluation')['correct_no_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_no_unsold_count'] }} listings.</p>
+                        <p>Correctly identified some quantity left unreserved: {{ session('risk_training_evaluation')['correct_unsold_predictions'] }} of {{ session('risk_training_evaluation')['test_unsold_count'] }} listings.</p>
+                        <p>These results are from this training attempt and do not guarantee future accuracy.</p>
+                    </div>
+                @endif
+
                 {{-- error handling if model cannot be read --}}
                 @if (!$riskPredictions['model_available'])
                     <div class="admin-risk-unavailable">

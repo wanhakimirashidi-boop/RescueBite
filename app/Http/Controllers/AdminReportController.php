@@ -72,7 +72,8 @@ class AdminReportController extends Controller
     public function trainRiskModel(FoodListingModelWorkflowService $modelWorkflowService)
     {
         try {
-            $workflowResult = $modelWorkflowService->trainAndSave();
+            $trainingResult = $modelWorkflowService->trainAndSave();
+            $workflowResult = $trainingResult['status'];
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -80,23 +81,33 @@ class AdminReportController extends Controller
         }
 
         if ($workflowResult === 'model_saved') {
-            return redirect()->route('admin.reports')->with('risk_training_success', 'The prediction model was saved after passing its initial checks. Predictions are estimates.');
+            return redirect()->route('admin.reports')
+                ->with('risk_training_success', 'The prediction model was saved after passing its initial checks. Predictions are estimates.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
         if ($workflowResult === 'insufficient_data') {
-            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. There are not enough suitable recorded listing outcomes.');
+            return redirect()->route('admin.reports')
+                ->with('risk_training_error', 'The model was not saved. There are not enough suitable recorded listing outcomes.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
         if ($workflowResult === 'insufficient_test_examples') {
-            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. The evaluation needs at least 10 test listings, including at least 2 of each outcome.');
+            return redirect()->route('admin.reports')
+                ->with('risk_training_error', 'The model was not saved. The evaluation needs at least 10 test listings, including at least 2 of each outcome.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
         if ($workflowResult === 'missed_outcome') {
-            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. It did not correctly identify both outcomes in the test listings.');
+            return redirect()->route('admin.reports')
+                ->with('risk_training_error', 'The model was not saved. It did not correctly identify both outcomes in the test listings.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
         if ($workflowResult === 'baseline_not_exceeded') {
-            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. It did not perform better than the simple baseline.');
+            return redirect()->route('admin.reports')
+                ->with('risk_training_error', 'The model was not saved. It did not perform better than the simple baseline.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
         return redirect()->route('admin.reports')->with('risk_training_error', 'Training could not be completed. Please check the application log.');

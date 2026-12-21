@@ -4,7 +4,7 @@ use App\Services\FoodListingModelWorkflowService;
 
 test('the training command reports insufficient data', function () {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn('insufficient_data');
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn(['status' => 'insufficient_data', 'evaluation' => null]);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $this->artisan('food-listings:train-risk-model')
@@ -14,7 +14,7 @@ test('the training command reports insufficient data', function () {
 
 test('the training command explains why evaluation did not pass', function (string $workflowResult, string $expectedMessage) {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn($workflowResult);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn(['status' => $workflowResult, 'evaluation' => []]);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $this->artisan('food-listings:train-risk-model')
@@ -28,7 +28,7 @@ test('the training command explains why evaluation did not pass', function (stri
 
 test('the training command reports when a model was saved', function () {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn('model_saved');
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn(['status' => 'model_saved', 'evaluation' => []]);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $this->artisan('food-listings:train-risk-model')

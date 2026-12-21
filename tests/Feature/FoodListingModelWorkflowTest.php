@@ -19,7 +19,7 @@ test('the workflow does not train or save when evaluation is unavailable', funct
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('insufficient_data');
+    expect($workflow->trainAndSave()['status'])->toBe('insufficient_data');
 });
 
 test('the workflow does not save when the tree does not beat the baseline', function () {
@@ -43,7 +43,7 @@ test('the workflow does not save when the tree does not beat the baseline', func
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('baseline_not_exceeded');
+    expect($workflow->trainAndSave()['status'])->toBe('baseline_not_exceeded');
 });
 
 test('the workflow saves the evaluated tree after the initial checks pass', function () {
@@ -73,7 +73,11 @@ test('the workflow saves the evaluated tree after the initial checks pass', func
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('model_saved');
+    $trainingResult = $workflow->trainAndSave();
+
+    expect($trainingResult['status'])->toBe('model_saved');
+    expect($trainingResult['evaluation'])->not->toHaveKey('decision_tree');
+    expect($trainingResult['evaluation']['correct_predictions'])->toBe(7);
 });
 
 
@@ -98,7 +102,7 @@ test('the workflow does not save when the tree misses an entire outcome', functi
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('missed_outcome');
+    expect($workflow->trainAndSave()['status'])->toBe('missed_outcome');
 });
 
 test('the workflow does not save when the test group is too small', function () {
@@ -117,5 +121,5 @@ test('the workflow does not save when the test group is too small', function () 
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('insufficient_test_examples');
+    expect($workflow->trainAndSave()['status'])->toBe('insufficient_test_examples');
 });

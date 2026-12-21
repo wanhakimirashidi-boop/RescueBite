@@ -14,7 +14,8 @@ class TrainFoodListingRiskModel extends Command
     // Runs the model workflow for the recorded listing snapshots
     public function handle(FoodListingModelWorkflowService $modelWorkflowService): int
     {
-        $workflowResult = $modelWorkflowService->trainAndSave();
+        $trainingResult = $modelWorkflowService->trainAndSave();
+        $workflowResult = $trainingResult['status'];
 
         if ($workflowResult === 'insufficient_data') {
             $this->warn('Model not saved: not enough suitable recorded examples.');
