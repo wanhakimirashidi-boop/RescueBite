@@ -11,6 +11,7 @@ use App\Services\AdminFoodListingRiskService;
 use App\Services\FoodListingModelWorkflowService;
 use App\Services\FoodListingModelEvaluationService;
 use App\Services\FoodListingTrainingDataService;
+use App\Services\FoodListingIndependentEvaluationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -25,7 +26,7 @@ class AdminReportController extends Controller
     }
 
     // this function is called when user click "Reports" tab or submit filters in admin/reports.blade, referring to web.php GET (/admin/reports)
-    public function reports(Request $request, AdminFoodListingRiskService $riskService)   // Request $request = to get the filter inputs from admin/reports.blade (from_date, to_date, outlet_id)
+    public function reports(Request $request, AdminFoodListingRiskService $riskService, FoodListingIndependentEvaluationService $independentEvaluationService)   // Request $request = to get the filter inputs from admin/reports.blade (from_date, to_date, outlet_id)
     {
         $summaryStatistics = $this->adminSummaryService->getSummaryStatistics();
         $vendorOutlets = VendorOutlet::orderByRaw('LOWER(outlet_name) ASC')->get(); // to view the dropdown in alphatical order
@@ -61,6 +62,7 @@ class AdminReportController extends Controller
             'vendorOutlets' => $vendorOutlets,
             'reportData' => $reportData,
             'riskPredictions' => $riskPredictions,
+            'independentCandidate' => $independentEvaluationService->getCandidateDetails(),
             'recordedOutcomeCount' => $recordedOutcomeCount,
             'noUnreservedCount' => $noUnreservedCount,
             'someUnreservedCount' => $someUnreservedCount,
@@ -201,6 +203,50 @@ class AdminReportController extends Controller
             return redirect()->route('admin.reports', $reportFilters)
                 ->with('risk_preview_error', 'Experimental preview could not be completed. Please check the application log.');
         }
+    }
+
+    // Freezes the old tree to compare with new listings
+    public function freezeRiskCandidate(Request $request, FoodListingIndependentEvaluationService $independentEvaluationService)
+    {
+        $validated = $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+            'outlet_id' => ['nullable', 'exists:vendor_outlets,id'],
+        ]);
+        $reportFilters = [];
+
+        foreach (['from_date', 'to_date', 'outlet_id'] as $filterName) {
+            if (!empty($validated[$filterName])) {
+                $reportFilters[$filterName] = $validated[$filterName];
+            }
+        }
+
+        try {
+            $result = $independentEvaluationService->freezeCandidate();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_candidate_error', 'The candidate could not be prepared. Please check the application log.');
+        }
+
+        if ($result === 'candidate_frozen') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_candidate_success', 'Candidate frozen. It has not yet been independently evaluated.');
+        }
+
+        if ($result === 'already_exists') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_candidate_error', 'An independent evaluation candidate already exists and was not replaced.');
+        }
+
+        if ($result === 'busy') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_candidate_error', 'A candidate is already being prepared. Please try again shortly.');
+        }
+
+        return redirect()->route('admin.reports', $reportFilters)
+            ->with('risk_candidate_error', 'Not enough suitable recorded outcomes to prepare a candidate.');
     }
 
     // this function is called when user click "Export As PDF" in admin/reports.blade, referring to web.php GET (/admin/reports/print)

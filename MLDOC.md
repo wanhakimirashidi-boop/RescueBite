@@ -172,3 +172,12 @@ return $predictions[0];
 - 🟦 Older eligible snapshots teach the Rubix decision tree; later snapshots test its answers against recorded outcomes and the most common training answer (baseline).
 - 🟨 **Show Experimental Preview** uses that same evaluated tree for active listings. It is not saved and must not be presented as a reliable model.
 - 🟨 **Train Prediction Model** saves a tree only when its initial checks pass. The current evaluation has not established reliable real-world performance.
+
+
+12. **Freeze a candidate for independent evaluation**
+
+- 🟦 Admin selects **Freeze Evaluation Candidate** in Reports → `AdminReportController::freezeRiskCandidate()` → [FoodListingIndependentEvaluationService.php](app/Services/FoodListingIndependentEvaluationService.php).
+- `$trainingCutoff` = time before training starts. Only snapshots created and outcomes recorded **before** this time enter `$trainingExamples`.
+- `$frozenAt` = time after training finishes. A future evaluation must use listings created **strictly after** this time. Their outcomes must be recorded after their pickup deadlines.
+- The tree, cutoff, training counts, baseline answer, and feature names are saved together in `storage/app/private/prediction-models/independent-candidate.rbx`. This is **not** the normal prediction model; an existing candidate cannot be overwritten by the button.
+- 🟨 This stage only freezes the candidate. Independent evaluation of later outcomes is not implemented yet, and freezing does not show that the tree is accurate.

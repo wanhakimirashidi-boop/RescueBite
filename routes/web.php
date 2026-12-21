@@ -136,6 +136,11 @@ Route::post('/admin/reports/preview-risk-model', [AdminReportController::class, 
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.reports.preview-risk-model');
 
+// Admin routes - Freeze a separate candidate for independent evaluation
+Route::post('/admin/reports/freeze-risk-candidate', [AdminReportController::class, 'freezeRiskCandidate'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.reports.freeze-risk-candidate');
+
 // Admin routes - Print report page
 Route::get('/admin/reports/print', [AdminReportController::class, 'printReport'])
     ->middleware(['auth', 'verified', 'role:admin'])

@@ -125,6 +125,31 @@
                     </form>
                 </div>
 
+                <div class="admin-risk-unavailable">
+                    <strong>Independent evaluation</strong>
+                    <p class="admin-risk-note">Freeze a separate candidate now; later listings can be used to assess it. The candidate is experimental and is not the saved prediction model.</p>
+                    @if ($independentCandidate && !isset($independentCandidate['unavailable']))
+                        <p>Candidate frozen: {{ $independentCandidate['frozen_at_display'] }}</p>
+                        <p>Training listings: {{ $independentCandidate['training_count'] }}. Independent evaluation is not yet available.</p>
+                    @elseif ($independentCandidate)
+                        <p>Candidate details could not be loaded. The existing candidate will not be replaced.</p>
+                    @else
+                        <form method="POST" action="{{ route('admin.reports.freeze-risk-candidate') }}">
+                            @csrf
+                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                            <input type="hidden" name="to_date" value="{{ $toDate }}">
+                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                            <button class="admin-submit-button" type="submit">Freeze Evaluation Candidate</button>
+                        </form>
+                    @endif
+                    @if (session('risk_candidate_success'))
+                        <p class="admin-success-message" role="status">{{ session('risk_candidate_success') }}</p>
+                    @endif
+                    @if (session('risk_candidate_error'))
+                        <p class="admin-error-message" role="alert">{{ session('risk_candidate_error') }}</p>
+                    @endif
+                </div>
+
                 @if (session('risk_preview_error'))
                     <p class="admin-error-message" role="alert">{{ session('risk_preview_error') }}</p>
                 @endif
