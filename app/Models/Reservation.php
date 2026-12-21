@@ -13,6 +13,7 @@ class Reservation extends Model
     protected $fillable = [
         'consumer_id',
         'food_listing_id',
+        'quantity',
         'verify_code',
         'status',
         'claimed_at',
@@ -20,6 +21,7 @@ class Reservation extends Model
 
     protected $casts = [
         'claimed_at' => 'datetime',
+        'quantity' => 'integer',
     ];
 
     public function consumer(): BelongsTo

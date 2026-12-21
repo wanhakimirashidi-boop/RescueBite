@@ -46,7 +46,8 @@
                         <div class="rescue-card-details">
                             
                             {{-- to read: starting from "$reservation", find its food listing, then find that food listing's vendor outlet--}}
-                            <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p> {{-- refer to database --}}
+                            <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p>
+                            <p>Quantity: {{ $reservation->quantity }}</p> {{-- refer to database --}}
                             <h3>{{ $reservation->foodListing->item_name }}</h3> {{-- Food Item Name --}}
                             <p class="food-location">{{ $reservation->foodListing->vendorOutlet->outlet_location }}</p> {{-- Vendor Outlet Location --}}
                             @if ($reservation->foodListing->pickup_start_at)
@@ -98,6 +99,7 @@
 
                             <div class="rescue-card-details">
                                 <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p>
+                            <p>Quantity: {{ $reservation->quantity }}</p>
                                 <h3>{{ $reservation->foodListing->item_name }}</h3>
                                 <p class="food-location">{{ $reservation->foodListing->vendorOutlet->outlet_location }}</p>
                                 <p class="rescue-pickup-time">Expired on {{ $reservation->foodListing->expiry_time->format('d F Y, g:i A') }}</p>

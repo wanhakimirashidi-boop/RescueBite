@@ -480,7 +480,42 @@
     margin-top: 24px;
 }
 
-.reservation-confirmation-actions form {
+.reservation-confirmation-form {
+    margin: 0;
+}
+
+.reservation-quantity-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.reservation-quantity-field label {
+    color: #24332c;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.reservation-quantity-field input {
+    width: 100px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #cbd8d0;
+    border-radius: 6px;
+    background: #fff;
+    color: #24332c;
+    font: inherit;
+}
+
+.reservation-quantity-field input:focus {
+    border-color: #168b46;
+    outline: 2px solid #c6ead3;
+    outline-offset: 2px;
+}
+
+.reservation-quantity-field .consumer-error-message {
     margin: 0;
 }
 

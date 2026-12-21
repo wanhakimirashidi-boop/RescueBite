@@ -336,7 +336,7 @@ class VendorController extends Controller
         }
 
         return redirect()->route('vendor.verify-code.create')
-            ->with('success', 'Pickup claimed for ' . $reservation->consumer->name . ': ' . $reservation->foodListing->item_name . '.');
+            ->with('success', 'Pickup claimed for ' . $reservation->consumer->name . ': ' . $reservation->foodListing->item_name . ' (quantity: ' . $reservation->quantity . ').');
     }
 
     

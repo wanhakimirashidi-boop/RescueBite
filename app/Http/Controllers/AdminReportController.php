@@ -220,7 +220,7 @@ class AdminReportController extends Controller
             }
 
             $claimedReservations = $claimedQuery->get();
-            $outletRescued = $claimedReservations->count();
+            $outletRescued = $claimedReservations->sum('quantity');
             $outletExpiredReservations = $expiredReservationQuery->count();
             $outletUnsoldWasted = (int) $expiredListingQuery->sum('quantity');
 
@@ -229,16 +229,17 @@ class AdminReportController extends Controller
 
             foreach ($claimedReservations as $claimedReservation) {
                 if ($claimedReservation->foodListing) {
-                    $outletRevenue += $claimedReservation->foodListing->discounted_price;
+                    $outletRevenue += $claimedReservation->foodListing->discounted_price * $claimedReservation->quantity;
 
                     $savingAmount = $claimedReservation->foodListing->original_price - $claimedReservation->foodListing->discounted_price;
                     if ($savingAmount > 0) {
-                        $outletSavings += $savingAmount;
+                        $outletSavings += $savingAmount * $claimedReservation->quantity;
                     }
                 }
             }
 
-            $outletTotalPortions = $outletRescued + $outletExpiredReservations + $outletUnsoldWasted;
+            $outletExpiredPortions = (int) $expiredReservationQuery->sum('quantity');
+            $outletTotalPortions = $outletRescued + $outletExpiredPortions + $outletUnsoldWasted;
             $outletRescueRate = 0;
 
             if ($outletTotalPortions > 0) {

@@ -28,23 +28,24 @@ class ReservationService
     }
 
     // Creates a reservation, makes a pickup code, and reduces the available food quantity
-    public function createReservation($consumerId, FoodListing $foodListing)
+    public function createReservation($consumerId, FoodListing $foodListing, $quantity = 1)
     {
-        return DB::transaction(function () use ($consumerId, $foodListing) {
+        return DB::transaction(function () use ($consumerId, $foodListing, $quantity) {
             $lockedListing = FoodListing::whereKey($foodListing->id)->lockForUpdate()->first();
 
-            if (!$lockedListing || !$this->isFoodListingAvailable($lockedListing)) {
+            if (!$lockedListing || !$this->isFoodListingAvailable($lockedListing) || $quantity < 1 || $lockedListing->quantity < $quantity) {
                 return null;
             }
 
             $reservation = Reservation::create([
                 'consumer_id' => $consumerId,
                 'food_listing_id' => $lockedListing->id,
+                'quantity' => $quantity,
                 'verify_code' => $this->generateVerifyCode(),
                 'status' => 'reserved',
             ]);
 
-            $lockedListing->decrement('quantity');
+            $lockedListing->decrement('quantity', $quantity);
 
             return $reservation;
         });
@@ -72,7 +73,7 @@ class ReservationService
 
             // if foodListing is not trashed and still active, increment quantity
             if (!$foodListing->trashed() && $foodListing->status === 'active') {
-                $foodListing->increment('quantity');
+                $foodListing->increment('quantity', $lockedReservation->quantity);
             }
 
             return true;

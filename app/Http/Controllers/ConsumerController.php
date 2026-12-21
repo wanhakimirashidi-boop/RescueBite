@@ -6,6 +6,7 @@ use App\Models\FoodListing;
 use App\Models\Reservation;
 use App\Models\VendorOutlet;
 use App\Services\ReservationService;
+use Illuminate\Http\Request;
 
 class ConsumerController extends Controller
 {
@@ -117,16 +118,20 @@ class ConsumerController extends Controller
 
     // Create a Reservation only after confirmation, then sends the consumer to My Rescues page
     // This receives the confirmed listing from consumer/confirm-reservation.blade.php
-    public function storeReservation(FoodListing $foodListing)
+    public function storeReservation(Request $request, FoodListing $foodListing)
     {
         if (!$this->reservationService->isFoodListingAvailable($foodListing)) {
             return redirect()->route('dashboard')->with('error', 'This food listing is no longer available.');
         }
 
-        $reservation = $this->reservationService->createReservation(auth()->id(), $foodListing);
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $reservation = $this->reservationService->createReservation(auth()->id(), $foodListing, (int) $validated['quantity']);
 
         if (!$reservation) {
-            return redirect()->route('dashboard')->with('error', 'This food listing is no longer available.');
+            return redirect()->route('consumer.reservations.confirm', $foodListing)->withErrors(['quantity' => 'The selected quantity is no longer available. Please choose again.'])->withInput();
         }
 
         return redirect()->route('consumer.rescues')->with('success', 'Food reserved successfully. Your pickup code is ' . $reservation->verify_code . '.');

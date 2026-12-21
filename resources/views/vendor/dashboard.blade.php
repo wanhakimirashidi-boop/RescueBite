@@ -121,6 +121,7 @@
                                     @endif
                                 </div>
                                 <div class="vendor-listing-information">
+                                    <span>Quantity: {{ $reservation->quantity }}</span>
                                     <span>Pickup code: {{ $reservation->verify_code }}</span>
                                     <span>Reserved on: {{ $reservation->created_at->format('d M Y, g:i A') }}</span>
                                     @if ($currentList === 'claimed')

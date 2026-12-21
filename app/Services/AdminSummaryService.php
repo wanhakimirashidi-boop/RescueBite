@@ -27,7 +27,7 @@ class AdminSummaryService
             ->get();
 
         // count total number of "FOOD RESCUED"
-        $foodRescuedCount = $claimedReservations->count();
+        $foodRescuedCount = $claimedReservations->sum('quantity');
 
         // count total number of "ACTIVE LISTING" that are not expired
         $activeListingCount = FoodListing::where('status', 'active')
@@ -44,7 +44,7 @@ class AdminSummaryService
                 $savingAmount = $claimedReservation->foodListing->original_price - $claimedReservation->foodListing->discounted_price;
 
                 if ($savingAmount > 0) {
-                    $totalSavings += $savingAmount;
+                    $totalSavings += $savingAmount * $claimedReservation->quantity;
                 }
             }
         }

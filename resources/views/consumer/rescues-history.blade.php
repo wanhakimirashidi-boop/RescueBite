@@ -38,6 +38,7 @@
                         {{-- display details --}}
                         <div class="rescue-card-details">
                             <p class="food-vendor">{{ $reservation->foodListing->vendorOutlet->outlet_name }}</p>
+                            <p>Quantity: {{ $reservation->quantity }}</p>
                             <h3>{{ $reservation->foodListing->item_name }}</h3>
                             <p class="food-location">{{ $reservation->foodListing->vendorOutlet->outlet_location }}</p>
                             @if ($reservation->status === 'claimed')
