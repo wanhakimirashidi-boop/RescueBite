@@ -13,13 +13,7 @@
                 <a class="admin-pagination-button" href="{{ $records->previousPageUrl() }}">Previous</a>
             @endif
 
-            @for ($pageNumber = 1; $pageNumber <= $records->lastPage(); $pageNumber++)
-                @if ($pageNumber === $records->currentPage())
-                    <span class="admin-pagination-page admin-pagination-current">{{ $pageNumber }}</span>
-                @else
-                    <a class="admin-pagination-page" href="{{ $records->url($pageNumber) }}">{{ $pageNumber }}</a>
-                @endif
-            @endfor
+            @include('partials.pagination-numbers', ['records' => $records, 'pageClass' => 'admin-pagination-page', 'currentClass' => 'admin-pagination-current'])
 
             @if ($records->hasMorePages())
                 <a class="admin-pagination-button" href="{{ $records->nextPageUrl() }}">Next</a>

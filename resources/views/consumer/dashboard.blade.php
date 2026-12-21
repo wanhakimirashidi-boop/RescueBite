@@ -147,13 +147,7 @@
                         <a class="consumer-pagination-button" href="{{ $foodListings->previousPageUrl() }}">Previous</a>
                     @endif
 
-                    @for ($pageNumber = 1; $pageNumber <= $foodListings->lastPage(); $pageNumber++)
-                        @if ($pageNumber === $foodListings->currentPage())
-                            <span class="consumer-pagination-page consumer-pagination-current">{{ $pageNumber }}</span>
-                        @else
-                            <a class="consumer-pagination-page" href="{{ $foodListings->url($pageNumber) }}">{{ $pageNumber }}</a>
-                        @endif
-                    @endfor
+                    @include('partials.pagination-numbers', ['records' => $foodListings, 'pageClass' => 'consumer-pagination-page', 'currentClass' => 'consumer-pagination-current'])
 
                     @if ($foodListings->hasMorePages())
                         <a class="consumer-pagination-button" href="{{ $foodListings->nextPageUrl() }}">Next</a>

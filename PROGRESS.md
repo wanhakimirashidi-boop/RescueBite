@@ -30,6 +30,7 @@ Last updated: 20 December 2026
 
 - Breeze login, consumer registration, role middleware, and guest home page.
 - Consumer browsing: active listings, food/outlet search, outlet/category/Eat Today filters, 16-per-page pagination, reservation confirmation, and My Rescues active/history/recently-expired lists.
+- Admin, vendor, and consumer pagination shows nearby page numbers plus first and last pages, with gaps indicated by an ellipsis.
 - Consumers can reserve multiple portions under one pickup code and see the quantity in My Rescues. Cancellation before the pickup deadline returns the reserved quantity to an active, non-archived listing. The reservation quantity migration defaults existing records to one; report portion totals use the quantity.
 - Vendor: create up to 10 listings at once, edit/delete owned listings, local image preview, manual pickup-code verification, and latest-first Active/Reserved/Claimed/Expired dashboard lists.
 - QR pickup: active consumer reservations generate a QR from the existing `verify_code`; the vendor camera scanner fills the existing manual code field before the normal server-side claim is submitted. Local QRCode.js and html5-qrcode files are used, with no database change.

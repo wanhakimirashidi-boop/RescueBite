@@ -9,13 +9,7 @@
         @endif
 
         {{-- Page numbers --}}
-        @for ($pageNumber = 1; $pageNumber <= $reservations->lastPage(); $pageNumber++)
-            @if ($pageNumber === $reservations->currentPage())
-                <span class="rescue-pagination-page rescue-pagination-current">{{ $pageNumber }}</span>
-            @else
-                <a class="rescue-pagination-page" href="{{ $reservations->url($pageNumber) }}">{{ $pageNumber }}</a>
-            @endif
-        @endfor
+        @include('partials.pagination-numbers', ['records' => $reservations, 'pageClass' => 'rescue-pagination-page', 'currentClass' => 'rescue-pagination-current'])
 
         @if ($reservations->hasMorePages())
             <a class="rescue-pagination-button" href="{{ $reservations->nextPageUrl() }}">Next</a>

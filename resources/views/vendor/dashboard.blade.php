@@ -209,13 +209,7 @@
                         <a class="vendor-pagination-button" href="{{ $vendorRecords->previousPageUrl() }}">Previous</a>
                     @endif
 
-                    @for ($pageNumber = 1; $pageNumber <= $vendorRecords->lastPage(); $pageNumber++)
-                        @if ($pageNumber === $vendorRecords->currentPage())
-                            <span class="vendor-pagination-page vendor-pagination-current">{{ $pageNumber }}</span>
-                        @else
-                            <a class="vendor-pagination-page" href="{{ $vendorRecords->url($pageNumber) }}">{{ $pageNumber }}</a>
-                        @endif
-                    @endfor
+                    @include('partials.pagination-numbers', ['records' => $vendorRecords, 'pageClass' => 'vendor-pagination-page', 'currentClass' => 'vendor-pagination-current'])
 
                     @if ($vendorRecords->hasMorePages())
                         <a class="vendor-pagination-button" href="{{ $vendorRecords->nextPageUrl() }}">Next</a>
