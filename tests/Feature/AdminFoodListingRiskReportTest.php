@@ -202,3 +202,23 @@ test('the report displays the saved model evaluation separately from the latest 
         ->assertSee('Correct predictions: 8 of 10 listings.')
         ->assertSee('Simple baseline: 5 of 10 listings.');
 });
+
+
+test('experimental preview requires an admin and valid outlet', function () {
+    $this->post(route('admin.reports.preview-risk-model'))->assertRedirect(route('login'));
+
+    $consumer = User::factory()->create(['role' => 'consumer']);
+    $this->actingAs($consumer)->post(route('admin.reports.preview-risk-model'))->assertRedirect(route('dashboard'));
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->from(route('admin.reports'))
+        ->post(route('admin.reports.preview-risk-model'), ['outlet_id' => 999999])
+        ->assertSessionHasErrors('outlet_id');
+});
+
+test('experimental preview explains when there is not enough training data', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.preview-risk-model'))
+        ->assertRedirect(route('admin.reports'))
+        ->assertSessionHas('risk_preview_error', 'Experimental preview is unavailable: there are not enough suitable recorded outcomes to train and evaluate a tree.');
+});

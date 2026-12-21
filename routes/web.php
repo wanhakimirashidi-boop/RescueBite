@@ -131,6 +131,11 @@ Route::post('/admin/reports/train-risk-model', [AdminReportController::class, 't
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.reports.train-risk-model');
 
+// Admin routes - Preview experimental predictions without saving a model
+Route::post('/admin/reports/preview-risk-model', [AdminReportController::class, 'previewRiskModel'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.reports.preview-risk-model');
+
 // Admin routes - Print report page
 Route::get('/admin/reports/print', [AdminReportController::class, 'printReport'])
     ->middleware(['auth', 'verified', 'role:admin'])

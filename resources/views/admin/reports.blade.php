@@ -113,6 +113,56 @@
                     <p>Uses recorded outcomes from all outlets. A model is saved only if it passes the initial checks. A successful run replaces the previous model; if the checks fail, a previously saved model is not replaced.</p>
                 </form>
 
+                <form method="POST" action="{{ route('admin.reports.preview-risk-model') }}">
+                    @csrf
+                    <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                    <input type="hidden" name="to_date" value="{{ $toDate }}">
+                    <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                    <button class="admin-submit-button" type="submit">Show Experimental Preview</button>
+                    <p>For demonstration only. Evaluates eligible recorded outcomes from all outlets and shows up to 20 eligible active listings for the selected outlet. The tree is not saved.</p>
+                </form>
+
+                @if (session('risk_preview_error'))
+                    <p class="admin-error-message" role="alert">{{ session('risk_preview_error') }}</p>
+                @endif
+
+                @if (session('risk_experimental_preview'))
+                    <div class="admin-risk-unavailable" role="region" aria-label="Experimental prediction preview">
+                        <strong>Experimental preview — demonstration only</strong>
+                        <p>This tree has not been approved for normal predictions. Its results may be unreliable; do not use them for decisions.</p>
+                        <p>Test result: {{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }} correct; simple baseline: {{ session('risk_experimental_preview')['correct_baseline_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}.</p>
+                        <p>No quantity left unreserved identified: {{ session('risk_experimental_preview')['correct_no_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_no_unsold_count'] }}. Some quantity left unreserved identified: {{ session('risk_experimental_preview')['correct_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_unsold_count'] }}.</p>
+                        <p>These predictions use the original listing details and do not reflect later reservations. Historical date filters do not apply.</p>
+                        @if (count(session('risk_experimental_preview')['predictions']) === 0)
+                            <p>No eligible active listings are available for this preview.</p>
+                        @else
+                            <div class="admin-table-wrapper">
+                                <table class="admin-table">
+                                    <thead><tr><th>Listing</th><th>Outlet</th><th>Pickup Deadline</th><th>Initial Quantity</th><th>Available Now</th><th>Experimental Prediction</th></tr></thead>
+                                    <tbody>
+                                        @foreach (session('risk_experimental_preview')['predictions'] as $previewListing)
+                                            <tr>
+                                                <td>{{ $previewListing['item_name'] }}</td>
+                                                <td>{{ $previewListing['outlet_name'] }}</td>
+                                                <td>{{ $previewListing['pickup_deadline'] }}</td>
+                                                <td>{{ $previewListing['initial_quantity'] }}</td>
+                                                <td>{{ $previewListing['available_quantity'] }}</td>
+                                                <td>
+                                                    @if ($previewListing['prediction'] === 'has_unsold_quantity')
+                                                        Some quantity left unreserved
+                                                    @elseif ($previewListing['prediction'] === 'no_unsold_quantity')
+                                                        No quantity left unreserved
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 @if (session('risk_training_success'))
                     <p class="admin-success-message" role="status">{{ session('risk_training_success') }}</p>
                 @endif

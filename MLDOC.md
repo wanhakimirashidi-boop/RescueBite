@@ -94,6 +94,11 @@ php artisan food-listings:demonstrate-risk-evaluation
 - `evaluate-risk-model` = evaluates recorded examples without saving a model. It also shows the maximum correct answers possible on that test set for a deterministic model using the same inputs: each group of matching inputs can receive only one answer. This limit describes the test set, not real-world accuracy.
 - `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model. If a check fails, the command explains the first failed check; no new model is saved.
 - Admin can also select **Train Prediction Model** in Reports. The POST route calls `AdminReportController::trainRiskModel()`, which runs the same workflow and displays whether the model was saved. Training uses all outlets, even when the report is filtered. The result includes the test counts from that same attempt; the trained tree itself is not sent to the session.
+
+- 🟨 **Experimental preview:** Admin can select **Show Experimental Preview** in Reports. `web.php` → `AdminReportController::previewRiskModel()` → `FoodListingModelEvaluationService::evaluate()` → `AdminFoodListingRiskService::getPredictionsForTree()` → `reports.blade.php`.
+  - `$evaluationResult['decision_tree']` is the same Rubix tree used for the displayed test counts and the preview predictions. It is not saved; the normal saving checks remain unchanged.
+  - The preview shows up to 20 eligible active listings, respects the outlet filter, and does not use historical report date filters. It disappears after a later refresh. The warning and test counts describe its limitations.
+
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.

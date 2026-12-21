@@ -9,6 +9,8 @@ use App\Models\VendorOutlet;
 use App\Services\AdminSummaryService;
 use App\Services\AdminFoodListingRiskService;
 use App\Services\FoodListingModelWorkflowService;
+use App\Services\FoodListingModelEvaluationService;
+use App\Services\FoodListingTrainingDataService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -117,6 +119,74 @@ class AdminReportController extends Controller
         }
 
         return redirect()->route('admin.reports')->with('risk_training_error', 'Training could not be completed. Please check the application log.');
+    }
+
+    // Evaluates a tree and previews its predictions without saving it
+    public function previewRiskModel(
+        Request $request,
+        FoodListingTrainingDataService $trainingDataService,
+        FoodListingModelEvaluationService $evaluationService,
+        AdminFoodListingRiskService $riskService
+    ) {
+        $validated = $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+            'outlet_id' => ['nullable', 'exists:vendor_outlets,id'],
+        ]);
+        $outletId = $validated['outlet_id'] ?? null;
+        $reportFilters = [];
+
+        foreach (['from_date', 'to_date', 'outlet_id'] as $filterName) {
+            if (!empty($validated[$filterName])) {
+                $reportFilters[$filterName] = $validated[$filterName];
+            }
+        }
+
+        try {
+            $trainingExamples = $trainingDataService->getTrainingExamples();
+            $evaluationResult = $evaluationService->evaluate($trainingExamples);
+
+            if (!$evaluationResult) {
+                return redirect()->route('admin.reports', $reportFilters)
+                    ->with('risk_preview_error', 'Experimental preview is unavailable: there are not enough suitable recorded outcomes to train and evaluate a tree.');
+            }
+
+            $decisionTree = $evaluationResult['decision_tree'];
+            $predictions = $riskService->getPredictionsForTree($decisionTree, $outletId, 20);
+            $previewListings = [];
+
+            foreach ($predictions as $prediction) {
+                $foodListing = $prediction['food_listing'];
+                $previewListings[] = [
+                    'item_name' => $foodListing->item_name,
+                    'outlet_name' => $foodListing->vendorOutlet->outlet_name,
+                    'pickup_deadline' => $foodListing->expiry_time->format('d M Y, g:i A'),
+                    'initial_quantity' => $prediction['initial_quantity'],
+                    'available_quantity' => $foodListing->quantity,
+                    'prediction' => $prediction['prediction'],
+                ];
+            }
+
+            $previewResult = [
+                'training_count' => $evaluationResult['training_count'],
+                'test_count' => $evaluationResult['test_count'],
+                'correct_predictions' => $evaluationResult['correct_predictions'],
+                'correct_baseline_predictions' => $evaluationResult['correct_baseline_predictions'],
+                'correct_no_unsold_predictions' => $evaluationResult['correct_no_unsold_predictions'],
+                'test_no_unsold_count' => $evaluationResult['test_no_unsold_count'],
+                'correct_unsold_predictions' => $evaluationResult['correct_unsold_predictions'],
+                'test_unsold_count' => $evaluationResult['test_unsold_count'],
+                'predictions' => $previewListings,
+            ];
+
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_experimental_preview', $previewResult);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('risk_preview_error', 'Experimental preview could not be completed. Please check the application log.');
+        }
     }
 
     // this function is called when user click "Export As PDF" in admin/reports.blade, referring to web.php GET (/admin/reports/print)

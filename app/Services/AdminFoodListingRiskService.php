@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\MachineLearning\FoodListingRiskTree;
 use App\Models\FoodListingPredictionSnapshot;
+use Rubix\ML\Classifiers\ClassificationTree;
 
 class AdminFoodListingRiskService
 {
@@ -35,6 +36,15 @@ class AdminFoodListingRiskService
             $savedEvaluation = $decisionTree->getEvaluationMetrics();
         }
 
+        $predictions = $this->getPredictionsForTree($decisionTree, $outletId);
+
+        // return the listing and its predicted answer
+        return ['model_available' => true, 'saved_evaluation' => $savedEvaluation, 'predictions' => $predictions];
+    }
+
+    // Uses an existing tree for eligible listings, including the experimental preview.
+    public function getPredictionsForTree(ClassificationTree $decisionTree, $outletId = null, $listingLimit = null): array
+    {
         // find eligible active lisitng snapshots
         $snapshots = FoodListingPredictionSnapshot::with('foodListing.vendorOutlet')
             ->where('eligible_for_training', true)
@@ -50,7 +60,13 @@ class AdminFoodListingRiskService
                 }
             })
             ->orderBy('pickup_deadline_at')
-            ->get();
+            ->orderBy('id');
+
+        if ($listingLimit) {
+            $snapshots->limit($listingLimit);
+        }
+
+        $snapshots = $snapshots->get();
 
 
         $predictions = [];
@@ -68,7 +84,6 @@ class AdminFoodListingRiskService
             }
         }
 
-        // return the listing and its predicted answer
-        return ['model_available' => true, 'saved_evaluation' => $savedEvaluation, 'predictions' => $predictions];
+        return $predictions;
     }
 }
