@@ -106,8 +106,10 @@ test('the admin report shows the frozen candidate after a later visit', function
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Tree frozen: 20 Dec 2026, 9:00:00 AM')
-        ->assertSee('Training listings: 20.')
+        ->assertSee('Tree frozen:')
+        ->assertSee('20 Dec 2026, 9:00:00 AM')
+        ->assertSee('Training listings:')
+        ->assertSee('20')
         ->assertSee('Evaluate Later Listings')
         ->assertDontSee('Freeze Tree');
 });

@@ -112,7 +112,7 @@
                         <input type="hidden" name="to_date" value="{{ $toDate }}">
                         <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
                         <button class="admin-submit-button" type="submit">Train Prediction Model</button>
-                        <p class="admin-risk-note">Uses past result from all outlets. Saves/replaces the model only if checks pass</p>
+                        <p class="admin-risk-note">Uses past results from all outlets. Saves the model only if checks pass.</p>
                     </form>
 
                     <form method="POST" action="{{ route('admin.reports.preview-risk-model') }}">
@@ -121,17 +121,19 @@
                         <input type="hidden" name="to_date" value="{{ $toDate }}">
                         <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
                         <button class="admin-submit-button" type="submit">Show Experimental Preview</button>
-                        <p class="admin-risk-note">For demonstration: Preview experimental predictions. The tree is not saved</p>
+                        <p class="admin-risk-note">For demonstration: previews experimental predictions without saving the tree.</p>
                     </form>
                 </div>
 
                 <div class="admin-risk-unavailable admin-risk-independent" role="region" aria-label="Independent evaluation">
                     <strong>Independent evaluation</strong>
-                    <p class="admin-risk-note">Freeze a separate tree now to assess it using later listings. This tree is experimental and is not the saved prediction model.</p>
+                    <p class="admin-risk-note">Freeze a separate tree now to compare it using later listings. This tree is experimental.</p>
                     @if ($independentCandidate && !isset($independentCandidate['unavailable']))
-                        <p>Tree frozen: {{ $independentCandidate['frozen_at_display'] }}</p>
-                        <p>Training listings: {{ $independentCandidate['training_count'] }}.</p>
-                        <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets. Report filters do not limit its results.</p>
+                        <div class="admin-risk-tree-details">
+                            <p>Tree frozen: <strong>{{ $independentCandidate['frozen_at_display'] }}</strong></p>
+                            <p>Training listings: <strong>{{ $independentCandidate['training_count'] }}</strong></p>
+                        </div>
+                        <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets.</p>
                         <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
                             @csrf
                             <input type="hidden" name="from_date" value="{{ $fromDate }}">
@@ -164,11 +166,14 @@
                                     <div><span>Baseline correct</span><strong>{{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
                                     <div><span>Fully reserved identified</span><strong>{{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}</strong></div>
                                     <div><span>Some unreserved identified</span><strong>{{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}</strong></div>
-                                    @if (isset(session('independent_evaluation_result')['incorrect_unsold_predictions'], session('independent_evaluation_result')['missed_unsold_predictions']))
+                                </div>
+                                @if (isset(session('independent_evaluation_result')['incorrect_unsold_predictions'], session('independent_evaluation_result')['missed_unsold_predictions']))
+                                    <strong>Incorrect predictions</strong>
+                                    <div class="admin-risk-test-results" aria-label="Incorrect prediction details">
                                         <div><span>Predicted unreserved, but fully reserved</span><strong>{{ session('independent_evaluation_result')['incorrect_unsold_predictions'] }}</strong></div>
                                         <div><span>Predicted fully reserved, but some unreserved</span><strong>{{ session('independent_evaluation_result')['missed_unsold_predictions'] }}</strong></div>
-                                    @endif
-                                </div>
+                                    </div>
+                                @endif
                             </div>
                             <p class="admin-risk-note">The baseline uses the most common outcome from the frozen tree’s training listings.</p>
                             <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not approve the tree or replace the normal prediction model.</p>
@@ -296,9 +301,9 @@
                                         <td>{{ $riskPrediction['food_listing']->quantity }}</td>
                                         <td>
                                             @if ($riskPrediction['prediction'] === 'has_unsold_quantity')
-                                                <span class="admin-risk-label admin-risk-label-unsold">Predicted: Some quantity left unreserved</span>
+                                                        <span class="admin-risk-label admin-risk-label-unsold">Some unreserved</span>
                                             @elseif ($riskPrediction['prediction'] === 'no_unsold_quantity')
-                                                <span class="admin-risk-label admin-risk-label-reserved">Predicted: No quantity left unreserved</span>
+                                                        <span class="admin-risk-label admin-risk-label-reserved">Fully reserved</span>
                                             @endif
                                         </td>
                                     </tr>

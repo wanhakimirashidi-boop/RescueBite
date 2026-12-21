@@ -44,7 +44,7 @@ test('the admin report passes the outlet filter and displays a predicted outcome
     $this->actingAs($admin)->get(route('admin.reports', ['outlet_id' => $outlet->id]))
         ->assertOk()
         ->assertSee('Risk Test Meal')
-        ->assertSee('Predicted: Some quantity left unreserved');
+        ->assertSee('Some unreserved');
 });
 
 

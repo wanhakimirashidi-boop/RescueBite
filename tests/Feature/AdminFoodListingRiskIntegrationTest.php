@@ -76,7 +76,7 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
         ->assertSee('<td>9</td>', false)
         ->assertSee('<td>5</td>', false)
         ->assertDontSee('Other Meal')
-        ->assertSee('quantity left unreserved');
+        ->assertSee('Predicted Outcome');
 });
 
 test('an admin can train, save, and display predictions through the complete workflow', function () {
@@ -161,7 +161,7 @@ test('an admin can train, save, and display predictions through the complete wor
         ->assertSee('Saved model test results')
         ->assertSee('Correct predictions: 10 of 10 listings.')
         ->assertSee('Active Integration Meal')
-        ->assertSee('Predicted: Some quantity left unreserved');
+        ->assertSee('Some unreserved');
 });
 
 
