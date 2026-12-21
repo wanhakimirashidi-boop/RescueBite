@@ -249,6 +249,49 @@ class AdminReportController extends Controller
             ->with('risk_candidate_error', 'Not enough suitable recorded outcomes to prepare a candidate.');
     }
 
+    // Evaluates the frozen candidate using completed listings created later
+    public function evaluateRiskCandidate(Request $request, FoodListingIndependentEvaluationService $independentEvaluationService)
+    {
+        $validated = $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+            'outlet_id' => ['nullable', 'exists:vendor_outlets,id'],
+        ]);
+        $reportFilters = [];
+        foreach (['from_date', 'to_date', 'outlet_id'] as $filterName) {
+            if (!empty($validated[$filterName])) {
+                $reportFilters[$filterName] = $validated[$filterName];
+            }
+        }
+
+        try {
+            $evaluationResult = $independentEvaluationService->evaluateCandidate();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('independent_evaluation_error', 'Independent evaluation could not be completed. Please check the application log.');
+        }
+
+        if ($evaluationResult['status'] === 'evaluated' || $evaluationResult['status'] === 'no_outcomes') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('independent_evaluation_result', $evaluationResult);
+        }
+
+        if ($evaluationResult['status'] === 'features_changed') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('independent_evaluation_error', 'The model inputs have changed since this candidate was frozen, so it cannot be evaluated safely.');
+        }
+
+        if ($evaluationResult['status'] === 'clock_error') {
+            return redirect()->route('admin.reports', $reportFilters)
+                ->with('independent_evaluation_error', 'The candidate freeze time is in the future. Check the system clock before evaluating.');
+        }
+
+        return redirect()->route('admin.reports', $reportFilters)
+            ->with('independent_evaluation_error', 'The frozen candidate is unavailable or cannot be read.');
+    }
+
     // this function is called when user click "Export As PDF" in admin/reports.blade, referring to web.php GET (/admin/reports/print)
     public function printReport(Request $request)
     {

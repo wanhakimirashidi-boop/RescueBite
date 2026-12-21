@@ -130,7 +130,15 @@
                     <p class="admin-risk-note">Freeze a separate candidate now; later listings can be used to assess it. The candidate is experimental and is not the saved prediction model.</p>
                     @if ($independentCandidate && !isset($independentCandidate['unavailable']))
                         <p>Candidate frozen: {{ $independentCandidate['frozen_at_display'] }}</p>
-                        <p>Training listings: {{ $independentCandidate['training_count'] }}. Independent evaluation is not yet available.</p>
+                        <p>Training listings: {{ $independentCandidate['training_count'] }}.</p>
+                        <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets. Report filters do not limit its results.</p>
+                        <form method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
+                            @csrf
+                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                            <input type="hidden" name="to_date" value="{{ $toDate }}">
+                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                            <button class="admin-submit-button" type="submit">Evaluate Later Listings</button>
+                        </form>
                     @elseif ($independentCandidate)
                         <p>Candidate details could not be loaded. The existing candidate will not be replaced.</p>
                     @else
@@ -141,6 +149,21 @@
                             <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
                             <button class="admin-submit-button" type="submit">Freeze Evaluation Candidate</button>
                         </form>
+                    @endif
+                    @if (session('independent_evaluation_error'))
+                        <p class="admin-error-message" role="alert">{{ session('independent_evaluation_error') }}</p>
+                    @endif
+                    @if (session('independent_evaluation_result'))
+                        @if (session('independent_evaluation_result')['status'] === 'no_outcomes')
+                            <p>No eligible later listings have a recorded outcome yet.</p>
+                        @else
+                            <strong>Later listing results</strong>
+                            <p>Correct predictions: {{ session('independent_evaluation_result')['correct_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}.</p>
+                            <p>Baseline correct: {{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}.</p>
+                            <p>Fully reserved identified: {{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}. Some unreserved identified: {{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}.</p>
+                            <p class="admin-risk-note">The baseline uses the most common outcome from the candidate’s training listings.</p>
+                            <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not save or approve the candidate.</p>
+                        @endif
                     @endif
                     @if (session('risk_candidate_success'))
                         <p class="admin-success-message" role="status">{{ session('risk_candidate_success') }}</p>

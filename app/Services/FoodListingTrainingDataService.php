@@ -9,6 +9,9 @@ use Rubix\ML\Datasets\Labeled;
 
 class FoodListingTrainingDataService
 {
+    // Keep this order in sync with makeSample() so frozen candidates can be checked
+    public const FEATURE_NAMES = ['category', 'initial_quantity', 'original_price', 'discounted_price', 'pickup_day_of_week'];
+
     // Prepares creation-time details and their recorded outcomes for future model training.
     public function getTrainingExamples(): array
     {
