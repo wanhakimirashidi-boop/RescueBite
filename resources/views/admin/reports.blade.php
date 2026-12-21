@@ -109,6 +109,9 @@
 
                 <form method="POST" action="{{ route('admin.reports.train-risk-model') }}">
                     @csrf
+                    <input type="hidden" name="from_date" value="{{ $fromDate }}">          {{-- send these selected dates to AdminReportController on function trainRiskModel --}}
+                    <input type="hidden" name="to_date" value="{{ $toDate }}">
+                    <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
                     <button class="admin-submit-button" type="submit">Train Prediction Model</button>
                     <p>Uses recorded outcomes from all outlets. A model is saved only if it passes the initial checks. A successful run replaces the previous model; if the checks fail, a previously saved model is not replaced.</p>
                 </form>

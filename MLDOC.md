@@ -44,6 +44,7 @@ $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 
 - [FoodListingModelEvaluationService.php](app/Services/FoodListingModelEvaluationService.php): older examples are candidates for training; newer examples are kept for testing. Earlier outcomes recorded after the test period started are excluded from training.
 - `$testLabels` = real test answers; `$predictions` = tree answers; `$baselineLabel` = most common **training** answer, used as a simple comparison.
+- 🟩 **Baseline example**: 30 training listings have no quantity left and 20 have some left → `$baselineLabel = no_unsold_quantity` for every test listing. It is the most common answer, not an average.
 - 🟩 **Example**: tree gets `4 of 6` correct; baseline gets `3 of 6` correct.
 - 🟨 Evaluation checks require at least 10 test examples, at least 2 of each answer, at least one correct prediction for each outcome, and a tree score above the baseline. These initial checks do **not** guarantee real-world accuracy. If identical test inputs with different outcomes make a score above baseline impossible, training reports that specific limitation.
 - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php): receives `$trainingDataset`, trains Rubix `ClassificationTree`, and returns `$decisionTree`.
@@ -101,7 +102,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
-> 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.
+> 🟨 **Current status:** The model has been evaluated using recorded project listings, and the flow has automated synthetic tests. Neither establishes reliable performance on future real-world listings.
 >
 > **Pickup deadline:** `food_listings.expiry_time`. **Food expiry:** `food_listings.food_expiry_at`. The ML outcome uses the pickup deadline.
 
@@ -111,6 +112,9 @@ php artisan food-listings:demonstrate-risk-evaluation
 - 🟦 **Workflow & Purpose**
   - Rubix ML is the external PHP package. RescueBite prepares the listing information and calls Rubix; we do not edit the files in `vendor/rubix/ml`.
   - A decision tree learns checks from the training examples. A check might be: "Is the initial quantity greater than 4?" The tree's actual checks depend on its training data.
+  - Rubix compares possible checks using **Gini impurity**: it prefers splits that make each group's recorded answers less mixed, accounting for group size. See [CART.php](vendor/rubix/ml/src/Graph/Trees/CART.php) and [ClassificationTree.php](vendor/rubix/ml/src/Classifiers/ClassificationTree.php).
+  - 🟩 **Example only**: quantities `2, 3` had no quantity left; `7, 8` had some left. A check such as `quantity <= 5` separates the answers into two groups. A listing with quantity `7` follows the second group → `has_unsold_quantity`. The actual tree's checks may differ.
+
   - 🟩 **Example only**: initial quantity `5` -> follow a learned check -> prediction `has_unsold_quantity`. This example is not a real model result.
 
 - **RescueBite prepares the information** - [FoodListingTrainingDataService.php](app/Services/FoodListingTrainingDataService.php)

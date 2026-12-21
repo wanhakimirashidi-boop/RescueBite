@@ -5,6 +5,9 @@ use App\Models\User;
 use App\Models\VendorOutlet;
 use App\Services\AdminFoodListingRiskService;
 use App\Services\FoodListingModelWorkflowService;
+use App\Services\FoodListingModelEvaluationService;
+use App\Services\FoodListingTrainingDataService;
+use App\MachineLearning\FoodListingRiskTree;
 
 test('the admin report explains when the prediction model is unavailable', function () {
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
@@ -221,4 +224,75 @@ test('experimental preview explains when there is not enough training data', fun
     $this->actingAs($admin)->post(route('admin.reports.preview-risk-model'))
         ->assertRedirect(route('admin.reports'))
         ->assertSessionHas('risk_preview_error', 'Experimental preview is unavailable: there are not enough suitable recorded outcomes to train and evaluate a tree.');
+});
+
+
+test('the experimental preview predicts using the same tree that was evaluated', function () {
+    $decisionTree = new FoodListingRiskTree();
+    $trainingExamples = [['example' => 'recorded listing']];
+    $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
+    $trainingDataService->shouldReceive('getTrainingExamples')->once()->andReturn($trainingExamples);
+    $this->app->instance(FoodListingTrainingDataService::class, $trainingDataService);
+
+    $evaluationService = Mockery::mock(FoodListingModelEvaluationService::class);
+    $evaluationService->shouldReceive('evaluate')->once()->with($trainingExamples)->andReturn([
+        'decision_tree' => $decisionTree,
+        'training_count' => 40,
+        'test_count' => 10,
+        'correct_predictions' => 5,
+        'correct_baseline_predictions' => 5,
+        'correct_no_unsold_predictions' => 5,
+        'test_no_unsold_count' => 5,
+        'correct_unsold_predictions' => 0,
+        'test_unsold_count' => 5,
+    ]);
+    $this->app->instance(FoodListingModelEvaluationService::class, $evaluationService);
+
+    $riskService = Mockery::mock(AdminFoodListingRiskService::class);
+    $riskService->shouldReceive('getPredictionsForTree')->once()->with(Mockery::on(function ($previewTree) use ($decisionTree) {
+        return $previewTree === $decisionTree;
+    }), null, 20)->andReturn([]);
+    $this->app->instance(AdminFoodListingRiskService::class, $riskService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.preview-risk-model'))
+        ->assertRedirect(route('admin.reports'))
+        ->assertSessionHas('risk_experimental_preview', function ($previewResult) {
+            return $previewResult['correct_predictions'] === 5
+                && $previewResult['test_count'] === 10
+                && !array_key_exists('decision_tree', $previewResult);
+        });
+});
+
+
+test('training preserves the selected report filters when the model is not saved', function () {
+    $vendor = User::factory()->create(['role' => 'vendor']);
+    $outlet = VendorOutlet::create([
+        'user_id' => $vendor->id,
+        'outlet_name' => 'Training Filter Outlet',
+        'outlet_location' => 'Test Location',
+    ]);
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn([
+        'status' => 'insufficient_data',
+        'evaluation' => null,
+    ]);
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+    $reportFilters = ['from_date' => '2026-11-01', 'to_date' => '2026-11-30', 'outlet_id' => $outlet->id];
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.train-risk-model'), $reportFilters)
+        ->assertRedirect(route('admin.reports', $reportFilters))
+        ->assertSessionHas('risk_training_error');
+});
+
+test('training rejects invalid report filters before running the workflow', function () {
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldNotReceive('trainAndSave');
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->from(route('admin.reports'))
+        ->post(route('admin.reports.train-risk-model'), ['from_date' => '2026-11-30', 'to_date' => '2026-11-01'])
+        ->assertSessionHasErrors('to_date');
 });

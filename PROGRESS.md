@@ -69,9 +69,10 @@ Last updated: 20 December 2026
 
 ### Priority 2: FYP Differentiators
 
-- Unsold-risk ML in progress: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. Admin Reports supports a clearly labelled, unsaved experimental preview using the evaluated tree; normal saving checks still apply. Saved trees store their evaluation counts. Older saved trees load without counts; the complete Admin training-to-prediction flow passes an isolated integration test. Predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies, report date filters do not.
+- Unsold-risk ML in progress: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. Admin Reports supports a clearly labelled, unsaved experimental preview using the evaluated tree; normal saving checks still apply. Saved trees store their evaluation counts. Older saved trees load without counts; the complete Admin training-to-prediction flow passes an isolated integration test. Predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies to predictions, report date filters do not; both actions preserve report filters.
 - Evaluation remains poor: the inspected 19-listing test has a matching-input ceiling of 11/19, equal to baseline; training reports this blocker explicitly. Item names are mostly unseen and outlet is constant in that test; an older-history comparison did not justify adding either. Use an independent future test for final performance; do not request another artificial batch.
 - At completion, record the user's teaching preference in `AGENTS.md` and explain the ML data and flow. Then revisit the November report seeder with the user: it can change stock and contaminate ML outcomes; preserve demo data.
+- After the ML flow is complete, improve the preview UI: concise user-friendly text, placement and alignment, and clearer prediction labels.
 - Future: predictive waste analytics by item, vendor, category, and day.
 
 ### Priority 3: Workflow Improvements
