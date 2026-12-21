@@ -49,6 +49,7 @@ $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php): receives `$trainingDataset`, trains Rubix `ClassificationTree`, and returns `$decisionTree`.
 - After evaluation passes, `$evaluationResult['decision_tree']` gives the workflow the **same** `$decisionTree` that answered the test listings. The test listings were not used to train it.
 - [FoodListingModelStorageService.php](app/Services/FoodListingModelStorageService.php): saves `$decisionTree` and loads it later from `storage/app/private/prediction-models/food-listing-risk.rbx`.
+- [FoodListingRiskTree.php](app/MachineLearning/FoodListingRiskTree.php) extends the Rubix tree and keeps the evaluation counts inside the same saved model. The Admin report shows these saved-model results separately from a new training attempt. Older models can still load but may have no saved test results.
 
 ```php
 $decisionTree = $evaluationResult['decision_tree'];
@@ -123,7 +124,7 @@ return new Labeled($samples, $labels);
 
 ```php
 $featureCount = $trainingDataset->numFeatures();
-$decisionTree = new ClassificationTree(3, 5, 1e-7, $featureCount);
+$decisionTree = new FoodListingRiskTree(3, 5, 1e-7, $featureCount);
 $decisionTree->train($trainingDataset);
 ```
 

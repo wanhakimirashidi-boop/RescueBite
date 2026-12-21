@@ -132,6 +132,19 @@
                     </div>
                 @endif
 
+                @if ($riskPredictions['model_available'])
+                    @if ($riskPredictions['saved_evaluation'])
+                        <div class="admin-risk-unavailable">
+                            <strong>Saved model test results</strong>
+                            <p>Correct predictions: {{ $riskPredictions['saved_evaluation']['correct_predictions'] }} of {{ $riskPredictions['saved_evaluation']['test_count'] }} listings.</p>
+                            <p>Simple baseline: {{ $riskPredictions['saved_evaluation']['correct_baseline_predictions'] }} of {{ $riskPredictions['saved_evaluation']['test_count'] }} listings.</p>
+                            <p>These results describe the saved model's test, not a guarantee of future accuracy.</p>
+                        </div>
+                    @else
+                        <p class="admin-empty-note">Test results are unavailable for this saved model.</p>
+                    @endif
+                @endif
+
                 {{-- error handling if model cannot be read --}}
                 @if (!$riskPredictions['model_available'])
                     <div class="admin-risk-unavailable">

@@ -61,6 +61,8 @@ class FoodListingModelWorkflowService
             return ['status' => 'insufficient_data', 'evaluation' => $evaluationMetrics];
         }
 
+        // If Tree passes it checks, attach these counts to the same tree
+        $decisionTree->setEvaluationMetrics($evaluationMetrics);
         $this->storageService->save($decisionTree);
 
         return ['status' => 'model_saved', 'evaluation' => $evaluationMetrics];

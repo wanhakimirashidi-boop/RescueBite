@@ -9,7 +9,7 @@ use App\Services\FoodListingModelWorkflowService;
 test('the admin report explains when the prediction model is unavailable', function () {
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
     $riskService->shouldReceive('getPredictions')->once()->with(null)
-        ->andReturn(['model_available' => false, 'predictions' => []]);
+        ->andReturn(['model_available' => false, 'saved_evaluation' => null, 'predictions' => []]);
     $this->app->instance(AdminFoodListingRiskService::class, $riskService);
 
     $admin = User::factory()->create(['role' => 'admin']);
@@ -33,7 +33,7 @@ test('the admin report passes the outlet filter and displays a predicted outcome
 
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
     $riskService->shouldReceive('getPredictions')->once()->with((string) $outlet->id)
-        ->andReturn(['model_available' => true, 'predictions' => [
+        ->andReturn(['model_available' => true, 'saved_evaluation' => null, 'predictions' => [
             ['food_listing' => $listing, 'initial_quantity' => 9, 'prediction' => 'has_unsold_quantity'],
         ]]);
     $this->app->instance(AdminFoodListingRiskService::class, $riskService);
@@ -88,7 +88,7 @@ test('the unavailable model message counts recorded outcomes across all outlets'
 
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
     $riskService->shouldReceive('getPredictions')->once()->with((string) $outlets[0]->id)
-        ->andReturn(['model_available' => false, 'predictions' => []]);
+        ->andReturn(['model_available' => false, 'saved_evaluation' => null, 'predictions' => []]);
     $this->app->instance(AdminFoodListingRiskService::class, $riskService);
 
     $admin = User::factory()->create(['role' => 'admin']);
@@ -176,4 +176,26 @@ test('the report displays the evaluation counts from the same training attempt',
         ->assertSee('Correct predictions: 11 of 19 listings.')
         ->assertSee('Simple baseline: 11 of 19 listings.')
         ->assertSee('Correctly identified some quantity left unreserved: 0 of 8 listings.');
+});
+
+
+test('the report displays the saved model evaluation separately from the latest attempt', function () {
+    $riskService = Mockery::mock(AdminFoodListingRiskService::class);
+    $riskService->shouldReceive('getPredictions')->once()->with(null)->andReturn([
+        'model_available' => true,
+        'saved_evaluation' => [
+            'correct_predictions' => 8,
+            'correct_baseline_predictions' => 5,
+            'test_count' => 10,
+        ],
+        'predictions' => [],
+    ]);
+    $this->app->instance(AdminFoodListingRiskService::class, $riskService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('Saved model test results')
+        ->assertSee('Correct predictions: 8 of 10 listings.')
+        ->assertSee('Simple baseline: 5 of 10 listings.');
 });

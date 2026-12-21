@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\MachineLearning\FoodListingRiskTree;
 use Rubix\ML\Classifiers\ClassificationTree;
 use Rubix\ML\Datasets\Labeled;
 
@@ -35,7 +36,7 @@ class FoodListingModelTrainingService
         // Otherwise, create a decision tree & call Rubix's train() method
         // Consider every dataset feature at each split instead of Rubix's random subset.
         $featureCount = $trainingDataset->numFeatures();
-        $decisionTree = new ClassificationTree(3, 5, 1e-7, $featureCount);
+        $decisionTree = new FoodListingRiskTree(3, 5, 1e-7, $featureCount);
         $decisionTree->train($trainingDataset);
 
         return $decisionTree;

@@ -4,7 +4,7 @@ use App\Services\FoodListingModelEvaluationService;
 use App\Services\FoodListingModelStorageService;
 use App\Services\FoodListingModelWorkflowService;
 use App\Services\FoodListingTrainingDataService;
-use Rubix\ML\Classifiers\ClassificationTree;
+use App\MachineLearning\FoodListingRiskTree;
 
 test('the workflow does not train or save when evaluation is unavailable', function () {
     $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
@@ -48,7 +48,7 @@ test('the workflow does not save when the tree does not beat the baseline', func
 
 test('the workflow saves the evaluated tree after the initial checks pass', function () {
     $trainingExamples = [['example' => 'recorded listing']];
-    $decisionTree = new ClassificationTree();
+    $decisionTree = new FoodListingRiskTree();
 
     $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
     $trainingDataService->shouldReceive('getTrainingExamples')->once()->andReturn($trainingExamples);
@@ -78,6 +78,7 @@ test('the workflow saves the evaluated tree after the initial checks pass', func
     expect($trainingResult['status'])->toBe('model_saved');
     expect($trainingResult['evaluation'])->not->toHaveKey('decision_tree');
     expect($trainingResult['evaluation']['correct_predictions'])->toBe(7);
+    expect($decisionTree->getEvaluationMetrics())->toBe($trainingResult['evaluation']);
 });
 
 

@@ -26,6 +26,11 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
     }
 
     $tree = app(FoodListingModelTrainingService::class)->train(new Labeled($samples, $labels));
+    $tree->setEvaluationMetrics([
+        'test_count' => 10,
+        'correct_predictions' => 8,
+        'correct_baseline_predictions' => 5,
+    ]);
     app(FoodListingModelStorageService::class)->save($tree);
 
     $outlets = [];
@@ -65,6 +70,8 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
     $this->actingAs($admin)
         ->get(route('admin.reports', ['outlet_id' => $outlets[0]->id]))
         ->assertOk()
+        ->assertSee('Saved model test results')
+        ->assertSee('Correct predictions: 8 of 10 listings.')
         ->assertSee('Selected Meal')
         ->assertSee('<td>9</td>', false)
         ->assertSee('<td>5</td>', false)

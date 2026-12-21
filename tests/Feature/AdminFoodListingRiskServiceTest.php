@@ -13,7 +13,7 @@ test('admin predictions report when no model is available', function () {
 
     $service = new AdminFoodListingRiskService($storageService, $predictionService);
 
-    expect($service->getPredictions())->toBe(['model_available' => false, 'predictions' => []]);
+    expect($service->getPredictions())->toBe(['model_available' => false, 'saved_evaluation' => null, 'predictions' => []]);
 });
 
 test('admin predictions can return an empty list when a model exists', function () {
@@ -24,5 +24,5 @@ test('admin predictions can return an empty list when a model exists', function 
 
     $service = new AdminFoodListingRiskService($storageService, $predictionService);
 
-    expect($service->getPredictions())->toBe(['model_available' => true, 'predictions' => []]);
+    expect($service->getPredictions())->toBe(['model_available' => true, 'saved_evaluation' => null, 'predictions' => []]);
 });

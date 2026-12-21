@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\MachineLearning\FoodListingRiskTree;
 use App\Models\FoodListingPredictionSnapshot;
 
 class AdminFoodListingRiskService
@@ -24,7 +25,14 @@ class AdminFoodListingRiskService
         $decisionTree = $this->modelStorageService->load();
 
         if (!$decisionTree) {
-            return ['model_available' => false, 'predictions' => []];
+            return ['model_available' => false, 'saved_evaluation' => null, 'predictions' => []];
+        }
+
+        // read COUNTS from the saved tree
+        $savedEvaluation = null;
+
+        if ($decisionTree instanceof FoodListingRiskTree) {
+            $savedEvaluation = $decisionTree->getEvaluationMetrics();
         }
 
         // find eligible active lisitng snapshots
@@ -61,6 +69,6 @@ class AdminFoodListingRiskService
         }
 
         // return the listing and its predicted answer
-        return ['model_available' => true, 'predictions' => $predictions];
+        return ['model_available' => true, 'saved_evaluation' => $savedEvaluation, 'predictions' => $predictions];
     }
 }
