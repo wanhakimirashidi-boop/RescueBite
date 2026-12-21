@@ -125,14 +125,14 @@
                     </form>
                 </div>
 
-                <div class="admin-risk-unavailable">
+                <div class="admin-risk-unavailable admin-risk-independent" role="region" aria-label="Independent evaluation">
                     <strong>Independent evaluation</strong>
-                    <p class="admin-risk-note">Freeze a separate candidate now; later listings can be used to assess it. The candidate is experimental and is not the saved prediction model.</p>
+                    <p class="admin-risk-note">Freeze a separate tree now to assess it using later listings. This tree is experimental and is not the saved prediction model.</p>
                     @if ($independentCandidate && !isset($independentCandidate['unavailable']))
-                        <p>Candidate frozen: {{ $independentCandidate['frozen_at_display'] }}</p>
+                        <p>Tree frozen: {{ $independentCandidate['frozen_at_display'] }}</p>
                         <p>Training listings: {{ $independentCandidate['training_count'] }}.</p>
                         <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets. Report filters do not limit its results.</p>
-                        <form method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
+                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
                             @csrf
                             <input type="hidden" name="from_date" value="{{ $fromDate }}">
                             <input type="hidden" name="to_date" value="{{ $toDate }}">
@@ -140,14 +140,14 @@
                             <button class="admin-submit-button" type="submit">Evaluate Later Listings</button>
                         </form>
                     @elseif ($independentCandidate)
-                        <p>Candidate details could not be loaded. The existing candidate will not be replaced.</p>
+                        <p>Frozen tree details could not be loaded. The existing tree will not be replaced.</p>
                     @else
-                        <form method="POST" action="{{ route('admin.reports.freeze-risk-candidate') }}">
+                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.freeze-risk-candidate') }}">
                             @csrf
                             <input type="hidden" name="from_date" value="{{ $fromDate }}">
                             <input type="hidden" name="to_date" value="{{ $toDate }}">
                             <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
-                            <button class="admin-submit-button" type="submit">Freeze Evaluation Candidate</button>
+                            <button class="admin-submit-button" type="submit">Freeze Tree</button>
                         </form>
                     @endif
                     @if (session('independent_evaluation_error'))
@@ -157,12 +157,17 @@
                         @if (session('independent_evaluation_result')['status'] === 'no_outcomes')
                             <p>No eligible later listings have a recorded outcome yet.</p>
                         @else
-                            <strong>Later listing results</strong>
-                            <p>Correct predictions: {{ session('independent_evaluation_result')['correct_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}.</p>
-                            <p>Baseline correct: {{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}.</p>
-                            <p>Fully reserved identified: {{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}. Some unreserved identified: {{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}.</p>
-                            <p class="admin-risk-note">The baseline uses the most common outcome from the candidate’s training listings.</p>
-                            <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not save or approve the candidate.</p>
+                            <div class="admin-risk-independent-results">
+                                <strong>Later listing results</strong>
+                                <div class="admin-risk-test-results" aria-label="Later listing evaluation results">
+                                    <div><span>Correct predictions</span><strong>{{ session('independent_evaluation_result')['correct_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
+                                    <div><span>Baseline correct</span><strong>{{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
+                                    <div><span>Fully reserved identified</span><strong>{{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}</strong></div>
+                                    <div><span>Some unreserved identified</span><strong>{{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}</strong></div>
+                                </div>
+                            </div>
+                            <p class="admin-risk-note">The baseline uses the most common outcome from the frozen tree’s training listings.</p>
+                            <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not approve the tree or replace the normal prediction model.</p>
                         @endif
                     @endif
                     @if (session('risk_candidate_success'))

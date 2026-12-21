@@ -1617,6 +1617,16 @@
     color: #4b5563;
 }
 
+.admin-risk-independent-action {
+    margin-top: 14px;
+}
+
+.admin-risk-independent-results {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #ddd6fe;
+}
+
 .admin-risk-label {
     display: inline-block;
     padding: 6px 10px;

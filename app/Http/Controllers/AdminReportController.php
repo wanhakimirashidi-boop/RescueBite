@@ -227,26 +227,26 @@ class AdminReportController extends Controller
             report($exception);
 
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('risk_candidate_error', 'The candidate could not be prepared. Please check the application log.');
+                ->with('risk_candidate_error', 'The tree could not be frozen. Please check the application log.');
         }
 
         if ($result === 'candidate_frozen') {
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('risk_candidate_success', 'Candidate frozen. It has not yet been independently evaluated.');
+                ->with('risk_candidate_success', 'Tree frozen. It has not yet been independently evaluated.');
         }
 
         if ($result === 'already_exists') {
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('risk_candidate_error', 'An independent evaluation candidate already exists and was not replaced.');
+                ->with('risk_candidate_error', 'A frozen tree already exists and was not replaced.');
         }
 
         if ($result === 'busy') {
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('risk_candidate_error', 'A candidate is already being prepared. Please try again shortly.');
+                ->with('risk_candidate_error', 'A tree is already being frozen. Please try again shortly.');
         }
 
         return redirect()->route('admin.reports', $reportFilters)
-            ->with('risk_candidate_error', 'Not enough suitable recorded outcomes to prepare a candidate.');
+            ->with('risk_candidate_error', 'Not enough suitable recorded outcomes to freeze a tree.');
     }
 
     // Evaluates the frozen candidate using completed listings created later
@@ -280,16 +280,16 @@ class AdminReportController extends Controller
 
         if ($evaluationResult['status'] === 'features_changed') {
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('independent_evaluation_error', 'The model inputs have changed since this candidate was frozen, so it cannot be evaluated safely.');
+                ->with('independent_evaluation_error', 'The model inputs have changed since this tree was frozen, so it cannot be evaluated safely.');
         }
 
         if ($evaluationResult['status'] === 'clock_error') {
             return redirect()->route('admin.reports', $reportFilters)
-                ->with('independent_evaluation_error', 'The candidate freeze time is in the future. Check the system clock before evaluating.');
+                ->with('independent_evaluation_error', 'The tree freeze time is in the future. Check the system clock before evaluating.');
         }
 
         return redirect()->route('admin.reports', $reportFilters)
-            ->with('independent_evaluation_error', 'The frozen candidate is unavailable or cannot be read.');
+            ->with('independent_evaluation_error', 'The frozen tree is unavailable or cannot be read.');
     }
 
     // this function is called when user click "Export As PDF" in admin/reports.blade, referring to web.php GET (/admin/reports/print)

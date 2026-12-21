@@ -90,7 +90,7 @@ test('the admin report starts candidate preparation and displays its status', fu
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->post(route('admin.reports.freeze-risk-candidate'))
         ->assertRedirect(route('admin.reports'))
-        ->assertSessionHas('risk_candidate_success', 'Candidate frozen. It has not yet been independently evaluated.');
+        ->assertSessionHas('risk_candidate_success', 'Tree frozen. It has not yet been independently evaluated.');
 });
 
 
@@ -106,10 +106,10 @@ test('the admin report shows the frozen candidate after a later visit', function
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Candidate frozen: 20 Dec 2026, 9:00:00 AM')
+        ->assertSee('Tree frozen: 20 Dec 2026, 9:00:00 AM')
         ->assertSee('Training listings: 20.')
         ->assertSee('Evaluate Later Listings')
-        ->assertDontSee('Freeze Evaluation Candidate');
+        ->assertDontSee('Freeze Tree');
 });
 
 
@@ -278,7 +278,9 @@ test('the admin report displays independent results without approving the candid
     $this->actingAs($admin)->withSession(['independent_evaluation_result' => $result])
         ->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Correct predictions: 2 of 2.')
-        ->assertSee('Baseline correct: 1 of 2.')
-        ->assertSee('These results do not save or approve the candidate.');
+        ->assertSee('Correct predictions')
+        ->assertSee('2 of 2')
+        ->assertSee('Baseline correct')
+        ->assertSee('1 of 2')
+        ->assertSee('These results do not approve the tree or replace the normal prediction model.');
 });
