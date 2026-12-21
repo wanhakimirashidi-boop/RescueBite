@@ -70,10 +70,12 @@ Last updated: 20 December 2026
 ### Priority 2: FYP Differentiators
 
 - Unsold-risk ML is in progress: snapshots -> recorded outcomes -> Rubix decision tree -> evaluation -> private model -> Admin Reports. See `MLDOC.md` for the detailed flow.
-- Admin predictions show snapshot initial quantity and respect the outlet filter, not report date filters. Missing or unreadable models show an unavailable message. Synthetic data has verified the flow, not real-world accuracy.
+- Admin predictions show snapshot initial quantity and current availability; they respect the outlet filter, not report date filters. Missing or unreadable models show an unavailable message. Synthetic data has verified the flow, not real-world accuracy.
 - Check data with `php artisan food-listings:training-summary`; use `food-listings:evaluate-risk-model` to evaluate and `food-listings:train-risk-model` to save after initial checks pass. The demonstration command uses synthetic examples only.
-- Remaining: collect sufficient suitable real outcomes, evaluate and verify the model and Admin flow. Initial checks are not proof of accuracy; the saved tree is retrained after evaluation.
+- Remaining: collect sufficient suitable real outcomes, evaluate and verify the model and Admin flow. Initial checks are not proof of accuracy; the saved tree is the same tree evaluated and excludes the test examples from training.
+- Tree issue: after four user data-entry retries, evaluation still failed; some identical model inputs have different manually selected outcomes. Do not ask for another test batch as a fix. Revisit input suitability, data provenance, and evaluation before claiming reliable predictions.
 - On completion: add the user's step-by-step teaching preference to `AGENTS.md` and explain the final ML data and flow.
+- After the ML feature is finished, revisit the November report seeder: it can change listing stock and contaminate ML outcomes. Discuss a safe approach before changing or recreating demo data.
 - Add predictive analytics for waste by item, vendor, category, and day of week.
 
 ### Priority 3: Workflow Improvements

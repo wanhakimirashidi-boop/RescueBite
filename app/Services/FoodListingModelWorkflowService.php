@@ -9,18 +9,15 @@ class FoodListingModelWorkflowService
 {
     protected $trainingDataService;
     protected $evaluationService;
-    protected $trainingService;
     protected $storageService;
 
     public function __construct(
         FoodListingTrainingDataService $trainingDataService,
         FoodListingModelEvaluationService $evaluationService,
-        FoodListingModelTrainingService $trainingService,
         FoodListingModelStorageService $storageService
     ) {
         $this->trainingDataService = $trainingDataService;
         $this->evaluationService = $evaluationService;
-        $this->trainingService = $trainingService;
         $this->storageService = $storageService;
     }
 
@@ -45,10 +42,11 @@ class FoodListingModelWorkflowService
             return 'evaluation_inconclusive';
         }
 
-        $trainingDataset = $this->trainingDataService->makeLabeledDataset($trainingExamples);
-        $decisionTree = $this->trainingService->train($trainingDataset);
+        // Save the same tree that answered the evaluation questions
+        $decisionTree = $evaluationResult['decision_tree'];
 
         // validation 3: if Tree doesnt get more test answers correct than baseline
+        // Baseline comparison is checked in validation 2; this guard checks the tree exists
         if (!$decisionTree) {
             return 'insufficient_data';
         }

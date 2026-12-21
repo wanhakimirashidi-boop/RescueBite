@@ -126,6 +126,7 @@
                                     <th>Outlet</th>
                                     <th>Pickup Deadline</th>
                                     <th>Initial Quantity</th>
+                                    <th>Available Now</th>
                                     <th>Predicted Outcome</th>
                                 </tr>
                             </thead>
@@ -136,6 +137,7 @@
                                         <td>{{ $riskPrediction['food_listing']->vendorOutlet->outlet_name }}</td>
                                         <td>{{ $riskPrediction['food_listing']->expiry_time->format('d M Y, g:i A') }}</td>
                                         <td>{{ $riskPrediction['initial_quantity'] }}</td>
+                                        <td>{{ $riskPrediction['food_listing']->quantity }}</td>
                                         <td>
                                             @if ($riskPrediction['prediction'] === 'has_unsold_quantity')
                                                 <span class="admin-risk-label admin-risk-label-unsold">Predicted: Some quantity left unreserved</span>

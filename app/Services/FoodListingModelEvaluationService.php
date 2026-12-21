@@ -138,6 +138,7 @@ class FoodListingModelEvaluationService
         // e.g: Tree: 2 correct out of 2 && Baseline: 1 correct out of 2
 
         return [
+            'decision_tree' => $decisionTree,
             'training_count' => $trainingDataset->numSamples(),
             'test_count' => $testDataset->numSamples(),
             'correct_predictions' => $correctPredictions,

@@ -47,12 +47,11 @@ $evaluationResult = $this->evaluationService->evaluate($trainingExamples);
 - 🟩 **Example**: tree gets `4 of 6` correct; baseline gets `3 of 6` correct.
 - 🟨 Evaluation checks require at least 10 test examples, at least 2 of each answer, at least one correct prediction for each outcome, and a tree score above the baseline. These initial checks do **not** guarantee real-world accuracy.
 - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php): receives `$trainingDataset`, trains Rubix `ClassificationTree`, and returns `$decisionTree`.
-- After evaluation passes, the workflow trains a **new** tree using all eligible recorded examples; it is not the exact tree used during evaluation.
+- After evaluation passes, `$evaluationResult['decision_tree']` gives the workflow the **same** `$decisionTree` that answered the test listings. The test listings were not used to train it.
 - [FoodListingModelStorageService.php](app/Services/FoodListingModelStorageService.php): saves `$decisionTree` and loads it later from `storage/app/private/prediction-models/food-listing-risk.rbx`.
 
 ```php
-$trainingDataset = $this->trainingDataService->makeLabeledDataset($trainingExamples);
-$decisionTree = $this->trainingService->train($trainingDataset);
+$decisionTree = $evaluationResult['decision_tree'];
 $this->storageService->save($decisionTree);
 ```
 
@@ -77,7 +76,7 @@ return $predictions[0];
 - 🟦 **Workflow & Purpose**
   - [web.php](routes/web.php) → [AdminReportController.php](app/Http/Controllers/AdminReportController.php) → `AdminFoodListingRiskService.php` → [reports.blade.php](resources/views/admin/reports.blade.php).
   - `$riskPredictions['model_available']` = whether a trained model was loaded.
-  - `$riskPredictions['predictions']` = listing details, snapshot initial quantity, and each tree answer.
+  - `$riskPredictions['predictions']` = listing details, snapshot initial quantity, and each tree answer. The report shows the live listing quantity separately as Available Now.
 - If no model exists or the saved model cannot be loaded, the Admin report displays the model-unavailable message and eligible recorded outcome counts across all outlets. Loading errors are recorded for troubleshooting. The outlet filter applies to predictions; historical report date filters do not.
 
 7. **Commands for checking the flow**
@@ -91,7 +90,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 
 - `training-summary` = counts eligible recorded snapshots for each answer.
 - `evaluate-risk-model` = evaluates available real recorded examples; it does not save a model.
-- `train-risk-model` = evaluates and, if initial checks pass, trains and saves a model. A successful later run replaces the existing model.
+- `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model.
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.

@@ -4,6 +4,7 @@ use App\Services\FoodListingModelEvaluationService;
 use App\Services\FoodListingModelTrainingService;
 use App\Services\FoodListingTrainingDataService;
 use Carbon\Carbon;
+use Rubix\ML\Classifiers\ClassificationTree;
 
 test('evaluation keeps later examples for testing and excludes outcomes learned too late', function () {
     $examples = [];
@@ -46,6 +47,7 @@ test('evaluation keeps later examples for testing and excludes outcomes learned 
     $result = $evaluationService->evaluate($examples);
 
     expect($result)->not->toBeNull();
+    expect($result['decision_tree'])->toBeInstanceOf(ClassificationTree::class);
     expect($result['training_count'])->toBe(23);
     expect($result['test_count'])->toBe(6);
     expect($result['correct_predictions'])->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(6);

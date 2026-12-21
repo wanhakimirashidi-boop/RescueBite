@@ -2,11 +2,9 @@
 
 use App\Services\FoodListingModelEvaluationService;
 use App\Services\FoodListingModelStorageService;
-use App\Services\FoodListingModelTrainingService;
 use App\Services\FoodListingModelWorkflowService;
 use App\Services\FoodListingTrainingDataService;
 use Rubix\ML\Classifiers\ClassificationTree;
-use Rubix\ML\Datasets\Labeled;
 
 test('the workflow does not train or save when evaluation is unavailable', function () {
     $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
@@ -16,12 +14,10 @@ test('the workflow does not train or save when evaluation is unavailable', funct
     $evaluationService = Mockery::mock(FoodListingModelEvaluationService::class);
     $evaluationService->shouldReceive('evaluate')->once()->with([])->andReturn(null);
 
-    $trainingService = Mockery::mock(FoodListingModelTrainingService::class);
-    $trainingService->shouldNotReceive('train');
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
     $storageService->shouldNotReceive('save');
 
-    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $trainingService, $storageService);
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
     expect($workflow->trainAndSave())->toBe('insufficient_data');
 });
@@ -42,24 +38,21 @@ test('the workflow does not save when the tree does not beat the baseline', func
         'correct_baseline_predictions' => 5,
     ]);
 
-    $trainingService = Mockery::mock(FoodListingModelTrainingService::class);
-    $trainingService->shouldNotReceive('train');
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
     $storageService->shouldNotReceive('save');
 
-    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $trainingService, $storageService);
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
     expect($workflow->trainAndSave())->toBe('evaluation_inconclusive');
 });
 
-test('the workflow trains and saves after the initial evaluation checks pass', function () {
+test('the workflow saves the evaluated tree after the initial checks pass', function () {
     $trainingExamples = [['example' => 'recorded listing']];
-    $dataset = new Labeled([[1.0]], ['no_unsold_quantity']);
     $decisionTree = new ClassificationTree();
 
     $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
     $trainingDataService->shouldReceive('getTrainingExamples')->once()->andReturn($trainingExamples);
-    $trainingDataService->shouldReceive('makeLabeledDataset')->once()->with($trainingExamples)->andReturn($dataset);
+    $trainingDataService->shouldNotReceive('makeLabeledDataset');
 
     $evaluationService = Mockery::mock(FoodListingModelEvaluationService::class);
     $evaluationService->shouldReceive('evaluate')->once()->with($trainingExamples)->andReturn([
@@ -70,14 +63,15 @@ test('the workflow trains and saves after the initial evaluation checks pass', f
         'correct_unsold_predictions' => 3,
         'correct_predictions' => 7,
         'correct_baseline_predictions' => 5,
+        'decision_tree' => $decisionTree,
     ]);
 
-    $trainingService = Mockery::mock(FoodListingModelTrainingService::class);
-    $trainingService->shouldReceive('train')->once()->with($dataset)->andReturn($decisionTree);
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
-    $storageService->shouldReceive('save')->once()->with($decisionTree);
+    $storageService->shouldReceive('save')->once()->with(Mockery::on(function ($savedTree) use ($decisionTree) {
+        return $savedTree === $decisionTree;
+    }));
 
-    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $trainingService, $storageService);
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
     expect($workflow->trainAndSave())->toBe('model_saved');
 });
@@ -99,12 +93,10 @@ test('the workflow does not save when the tree misses an entire outcome', functi
         'correct_baseline_predictions' => 2,
     ]);
 
-    $trainingService = Mockery::mock(FoodListingModelTrainingService::class);
-    $trainingService->shouldNotReceive('train');
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
     $storageService->shouldNotReceive('save');
 
-    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $trainingService, $storageService);
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
     expect($workflow->trainAndSave())->toBe('evaluation_inconclusive');
 });
