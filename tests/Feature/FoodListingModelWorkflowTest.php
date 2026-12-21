@@ -43,7 +43,7 @@ test('the workflow does not save when the tree does not beat the baseline', func
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('evaluation_inconclusive');
+    expect($workflow->trainAndSave())->toBe('baseline_not_exceeded');
 });
 
 test('the workflow saves the evaluated tree after the initial checks pass', function () {
@@ -98,5 +98,24 @@ test('the workflow does not save when the tree misses an entire outcome', functi
 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
-    expect($workflow->trainAndSave())->toBe('evaluation_inconclusive');
+    expect($workflow->trainAndSave())->toBe('missed_outcome');
+});
+
+test('the workflow does not save when the test group is too small', function () {
+    $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
+    $trainingDataService->shouldReceive('getTrainingExamples')->once()->andReturn([]);
+
+    $evaluationService = Mockery::mock(FoodListingModelEvaluationService::class);
+    $evaluationService->shouldReceive('evaluate')->once()->with([])->andReturn([
+        'test_count' => 9,
+        'test_no_unsold_count' => 5,
+        'test_unsold_count' => 4,
+    ]);
+
+    $storageService = Mockery::mock(FoodListingModelStorageService::class);
+    $storageService->shouldNotReceive('save');
+
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
+
+    expect($workflow->trainAndSave())->toBe('insufficient_test_examples');
 });

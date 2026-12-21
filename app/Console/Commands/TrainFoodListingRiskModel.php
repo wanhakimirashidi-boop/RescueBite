@@ -22,8 +22,20 @@ class TrainFoodListingRiskModel extends Command
             return Command::FAILURE;
         }
 
-        if ($workflowResult === 'evaluation_inconclusive') {
-            $this->warn('Model not saved: the evaluation checks did not pass.');
+        if ($workflowResult === 'insufficient_test_examples') {
+            $this->warn('Model not saved: evaluation needs at least 10 test listings, including at least 2 of each outcome.');
+
+            return Command::FAILURE;
+        }
+
+        if ($workflowResult === 'missed_outcome') {
+            $this->warn('Model not saved: the tree did not correctly identify both outcomes in the test listings.');
+
+            return Command::FAILURE;
+        }
+
+        if ($workflowResult === 'baseline_not_exceeded') {
+            $this->warn('Model not saved: the tree did not get more test listings correct than the baseline.');
 
             return Command::FAILURE;
         }

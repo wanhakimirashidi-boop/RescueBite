@@ -14,7 +14,9 @@ test('the admin report explains when the prediction model is unavailable', funct
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Predictions are unavailable because a trained model could not be loaded.');
+        ->assertSee('Predictions are unavailable because a trained model could not be loaded.')
+        ->assertSee('Estimates show whether any quantity may remain unreserved at the pickup deadline.')
+        ->assertSee('They do not predict the exact quantity or whether reserved food will be collected.');
 });
 
 test('the admin report passes the outlet filter and displays a predicted outcome', function () {

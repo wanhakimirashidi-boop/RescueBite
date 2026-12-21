@@ -103,6 +103,7 @@
                 <div class="admin-card-header">
                     <h2 id="unsold-predictions-title">Unsold Quantity Predictions</h2>
                     <p>Estimates use original listing details. The outlet filter applies; the historical date filters do not.</p>
+                    <p>Estimates show whether any quantity may remain unreserved at the pickup deadline. They do not predict the exact quantity or whether reserved food will be collected.</p>
                     <p>Predictions are estimates and do not reflect later reservations.</p>
                 </div>
 

@@ -69,14 +69,10 @@ Last updated: 20 December 2026
 
 ### Priority 2: FYP Differentiators
 
-- Unsold-risk ML is in progress: snapshots -> recorded outcomes -> Rubix decision tree -> evaluation -> private model -> Admin Reports. See `MLDOC.md` for the detailed flow.
-- Admin predictions show snapshot initial quantity and current availability; they respect the outlet filter, not report date filters. Missing or unreadable models show an unavailable message. Synthetic data has verified the flow, not real-world accuracy.
-- Check data with `php artisan food-listings:training-summary`; use `food-listings:evaluate-risk-model` to evaluate and `food-listings:train-risk-model` to save after initial checks pass. The demonstration command uses synthetic examples only.
-- Remaining: collect sufficient suitable real outcomes, evaluate and verify the model and Admin flow. Initial checks are not proof of accuracy; the saved tree is the same tree evaluated and excludes the test examples from training.
-- Tree issue: after four user data-entry retries, evaluation still failed; some identical model inputs have different manually selected outcomes. Do not ask for another test batch as a fix. Revisit input suitability, data provenance, and evaluation before claiming reliable predictions.
-- On completion: add the user's step-by-step teaching preference to `AGENTS.md` and explain the final ML data and flow.
-- After the ML feature is finished, revisit the November report seeder: it can change listing stock and contaminate ML outcomes. Discuss a safe approach before changing or recreating demo data.
-- Add predictive analytics for waste by item, vendor, category, and day of week.
+- Unsold-risk ML in progress: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. The saved tree is the evaluated tree; predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies, report date filters do not.
+- Tree evaluation remains poor after four data-entry retries; identical inputs can have different outcomes. Investigate inputs, data provenance, and evaluation; do not request another artificial batch as a fix. Initial checks and synthetic tests do not establish accuracy. Training reports the first failed check.
+- At completion, record the user's teaching preference in `AGENTS.md` and explain the ML data and flow. Then revisit the November report seeder with the user: it can change stock and contaminate ML outcomes; preserve demo data.
+- Future: predictive waste analytics by item, vendor, category, and day.
 
 ### Priority 3: Workflow Improvements
 

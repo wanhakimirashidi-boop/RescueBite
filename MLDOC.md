@@ -77,6 +77,7 @@ return $predictions[0];
   - [web.php](routes/web.php) → [AdminReportController.php](app/Http/Controllers/AdminReportController.php) → `AdminFoodListingRiskService.php` → [reports.blade.php](resources/views/admin/reports.blade.php).
   - `$riskPredictions['model_available']` = whether a trained model was loaded.
   - `$riskPredictions['predictions']` = listing details, snapshot initial quantity, and each tree answer. The report shows the live listing quantity separately as Available Now.
+  - 🟨 The prediction estimates whether **any quantity** will remain unreserved at the **pickup deadline**. It does not predict an exact quantity or whether reserved food will be collected.
 - If no model exists or the saved model cannot be loaded, the Admin report displays the model-unavailable message and eligible recorded outcome counts across all outlets. Loading errors are recorded for troubleshooting. The outlet filter applies to predictions; historical report date filters do not.
 
 7. **Commands for checking the flow**
@@ -90,7 +91,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 
 - `training-summary` = counts eligible recorded snapshots for each answer.
 - `evaluate-risk-model` = evaluates available real recorded examples; it does not save a model.
-- `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model.
+- `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model. If a check fails, the command explains the first failed check; no new model is saved.
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.

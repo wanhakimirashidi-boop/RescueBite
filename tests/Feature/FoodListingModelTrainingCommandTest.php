@@ -12,15 +12,19 @@ test('the training command reports insufficient data', function () {
         ->assertFailed();
 });
 
-test('the training command reports an inconclusive evaluation', function () {
+test('the training command explains why evaluation did not pass', function (string $workflowResult, string $expectedMessage) {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
-    $workflowService->shouldReceive('trainAndSave')->once()->andReturn('evaluation_inconclusive');
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn($workflowResult);
     $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
 
     $this->artisan('food-listings:train-risk-model')
-        ->expectsOutput('Model not saved: the evaluation checks did not pass.')
+        ->expectsOutput($expectedMessage)
         ->assertFailed();
-});
+})->with([
+    ['insufficient_test_examples', 'Model not saved: evaluation needs at least 10 test listings, including at least 2 of each outcome.'],
+    ['missed_outcome', 'Model not saved: the tree did not correctly identify both outcomes in the test listings.'],
+    ['baseline_not_exceeded', 'Model not saved: the tree did not get more test listings correct than the baseline.'],
+]);
 
 test('the training command reports when a model was saved', function () {
     $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
