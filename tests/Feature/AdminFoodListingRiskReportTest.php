@@ -4,6 +4,7 @@ use App\Models\FoodListing;
 use App\Models\User;
 use App\Models\VendorOutlet;
 use App\Services\AdminFoodListingRiskService;
+use App\Services\FoodListingModelWorkflowService;
 
 test('the admin report explains when the prediction model is unavailable', function () {
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
@@ -14,6 +15,7 @@ test('the admin report explains when the prediction model is unavailable', funct
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
+        ->assertSee('Train Prediction Model')
         ->assertSee('Predictions are unavailable because a trained model could not be loaded.')
         ->assertSee('Estimates show whether any quantity may remain unreserved at the pickup deadline.')
         ->assertSee('They do not predict the exact quantity or whether reserved food will be collected.');
@@ -105,4 +107,44 @@ test('the admin report remains available when the model file is unreadable', fun
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
         ->assertSee('Predictions are unavailable because a trained model could not be loaded.');
+});
+
+test('an admin can train the model from the report and see the result', function () {
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn('model_saved');
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.train-risk-model'))
+        ->assertRedirect(route('admin.reports'))
+        ->assertSessionHas('risk_training_success', 'The prediction model was saved after passing its initial checks. Predictions are estimates.');
+});
+
+test('the report explains why the model was not saved', function (string $workflowResult, string $expectedMessage) {
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldReceive('trainAndSave')->once()->andReturn($workflowResult);
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.train-risk-model'))
+        ->assertRedirect(route('admin.reports'))
+        ->assertSessionHas('risk_training_error', $expectedMessage);
+})->with([
+    ['insufficient_data', 'The model was not saved. There are not enough suitable recorded listing outcomes.'],
+    ['insufficient_test_examples', 'The model was not saved. The evaluation needs at least 10 test listings, including at least 2 of each outcome.'],
+    ['missed_outcome', 'The model was not saved. It did not correctly identify both outcomes in the test listings.'],
+    ['baseline_not_exceeded', 'The model was not saved. It did not perform better than the simple baseline.'],
+]);
+
+test('only admins can start training from the report', function () {
+    $workflowService = Mockery::mock(FoodListingModelWorkflowService::class);
+    $workflowService->shouldNotReceive('trainAndSave');
+    $this->app->instance(FoodListingModelWorkflowService::class, $workflowService);
+
+    $this->post(route('admin.reports.train-risk-model'))->assertRedirect(route('login'));
+    $consumer = User::factory()->create(['role' => 'consumer']);
+    $this->actingAs($consumer)->post(route('admin.reports.train-risk-model'))->assertRedirect(route('dashboard'));
+
+    $vendor = User::factory()->create(['role' => 'vendor']);
+    $this->actingAs($vendor)->post(route('admin.reports.train-risk-model'))->assertRedirect(route('vendor.dashboard'));
 });

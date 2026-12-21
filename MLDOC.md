@@ -92,6 +92,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 - `training-summary` = counts eligible recorded snapshots for each answer. It also counts groups where the tree receives the same five inputs but the recorded outcomes differ. Different outcomes can happen naturally; they do not automatically indicate incorrect data.
 - `evaluate-risk-model` = evaluates recorded examples without saving a model. It also shows the maximum correct answers possible on that test set for a deterministic model using the same inputs: each group of matching inputs can receive only one answer. This limit describes the test set, not real-world accuracy.
 - `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model. If a check fails, the command explains the first failed check; no new model is saved.
+- Admin can also select **Train Prediction Model** in Reports. The POST route calls `AdminReportController::trainRiskModel()`, which runs the same workflow and displays whether the model was saved. Training uses all outlets, even when the report is filtered.
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
 > 🟨 **Current status:** More suitable real listing outcomes and further verification are needed. The model and predictions have only been checked with synthetic test examples.
@@ -144,3 +145,10 @@ return $predictions[0];
 - `has_unsold_quantity` = **some quantity left unreserved** at the pickup deadline (`unsold_quantity > 0`).
 - 🟨 Reserved does not mean collected: a reservation may later be unclaimed. The listing outcome and an expired reservation are different report values.
 - Evaluation's `test_no_unsold_count` and `test_unsold_count` count **listings**, not the total food quantity.
+
+10. **Investigating item name and outlet**
+
+- 🟦 The current snapshot does not store item name or outlet ID; they are available through the related food listing. The normal vendor edit flow marks the snapshot ineligible, but changes outside that flow may not preserve the original values.
+- 🟨 In the current 19-listing test, every listing has a different item name, but 16 names did not appear in the earlier training examples. All 19 belong to the same outlet. Unique names alone do not mean the tree can learn their outcomes.
+- 🟩 An exploratory split within the older history used 50 training listings and 15 validation listings. Existing inputs scored 10/15; adding item name scored 6/15; adding outlet scored 9/15 but did not correctly identify any listing with no quantity left unreserved. This small comparison does not establish future accuracy.
+- 🟨 Because the existing 19-listing test was inspected during investigation, a later independent test is needed before claiming final model performance. No candidate input was added or saved as a model from this comparison.

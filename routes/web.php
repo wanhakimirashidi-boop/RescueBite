@@ -126,6 +126,11 @@ Route::get('/admin/reports', [AdminReportController::class, 'reports'])
     ->middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.reports');
 
+// Admin routes - ML Train the unsold-risk model from Reports
+Route::post('/admin/reports/train-risk-model', [AdminReportController::class, 'trainRiskModel'])
+    ->middleware(['auth', 'verified', 'role:admin'])
+    ->name('admin.reports.train-risk-model');
+
 // Admin routes - Print report page
 Route::get('/admin/reports/print', [AdminReportController::class, 'printReport'])
     ->middleware(['auth', 'verified', 'role:admin'])

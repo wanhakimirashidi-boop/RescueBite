@@ -107,6 +107,20 @@
                     <p>Predictions are estimates and do not reflect later reservations.</p>
                 </div>
 
+                <form method="POST" action="{{ route('admin.reports.train-risk-model') }}">
+                    @csrf
+                    <button class="admin-submit-button" type="submit">Train Prediction Model</button>
+                    <p>Uses recorded outcomes from all outlets. A model is saved only if it passes the initial checks. A successful run replaces the previous model; if the checks fail, a previously saved model is not replaced.</p>
+                </form>
+
+                @if (session('risk_training_success'))
+                    <p class="admin-success-message" role="status">{{ session('risk_training_success') }}</p>
+                @endif
+
+                @if (session('risk_training_error'))
+                    <p class="admin-error-message" role="alert">{{ session('risk_training_error') }}</p>
+                @endif
+
                 {{-- error handling if model cannot be read --}}
                 @if (!$riskPredictions['model_available'])
                     <div class="admin-risk-unavailable">

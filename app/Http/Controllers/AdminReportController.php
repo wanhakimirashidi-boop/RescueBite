@@ -8,6 +8,7 @@ use App\Models\Reservation;
 use App\Models\VendorOutlet;
 use App\Services\AdminSummaryService;
 use App\Services\AdminFoodListingRiskService;
+use App\Services\FoodListingModelWorkflowService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -65,6 +66,40 @@ class AdminReportController extends Controller
             'toDate' => $reportData['toDate'],
             'selectedOutletId' => $reportData['selectedOutletId'],
         ]);
+    }
+
+    // Runs the existing model evaluation and training workflow from the Admin report.
+    public function trainRiskModel(FoodListingModelWorkflowService $modelWorkflowService)
+    {
+        try {
+            $workflowResult = $modelWorkflowService->trainAndSave();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.reports')->with('risk_training_error', 'Training could not be completed. Please check the application log.');
+        }
+
+        if ($workflowResult === 'model_saved') {
+            return redirect()->route('admin.reports')->with('risk_training_success', 'The prediction model was saved after passing its initial checks. Predictions are estimates.');
+        }
+
+        if ($workflowResult === 'insufficient_data') {
+            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. There are not enough suitable recorded listing outcomes.');
+        }
+
+        if ($workflowResult === 'insufficient_test_examples') {
+            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. The evaluation needs at least 10 test listings, including at least 2 of each outcome.');
+        }
+
+        if ($workflowResult === 'missed_outcome') {
+            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. It did not correctly identify both outcomes in the test listings.');
+        }
+
+        if ($workflowResult === 'baseline_not_exceeded') {
+            return redirect()->route('admin.reports')->with('risk_training_error', 'The model was not saved. It did not perform better than the simple baseline.');
+        }
+
+        return redirect()->route('admin.reports')->with('risk_training_error', 'Training could not be completed. Please check the application log.');
     }
 
     // this function is called when user click "Export As PDF" in admin/reports.blade, referring to web.php GET (/admin/reports/print)
