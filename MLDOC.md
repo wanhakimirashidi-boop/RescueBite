@@ -163,3 +163,12 @@ return $predictions[0];
 - 🟩 An exploratory split within the older history used 50 training listings and 15 validation listings. Existing inputs scored 10/15; adding item name scored 6/15; adding outlet scored 9/15 but did not correctly identify any listing with no quantity left unreserved. This small comparison does not establish future accuracy.
 - 🟨 The pickup-window length was also tried on that same earlier split: 6/15, with none of the 9 listings that had quantity left correctly identified. It was not added; this small comparison is not a final evaluation.
 - 🟨 Because the existing 19-listing test was inspected during investigation, a later independent test is needed before claiming final model performance. No candidate input was added or saved as a model from this comparison.
+
+
+11. **Short FYP walkthrough**
+
+- 🟦 Vendor creates a listing → RescueBite stores the original category, quantity, prices and pickup deadline in a snapshot.
+- 🟦 After the pickup deadline (`expiry_time`), RescueBite records the quantity left **unreserved**. Reserved food is not necessarily collected.
+- 🟦 Older eligible snapshots teach the Rubix decision tree; later snapshots test its answers against recorded outcomes and the most common training answer (baseline).
+- 🟨 **Show Experimental Preview** uses that same evaluated tree for active listings. It is not saved and must not be presented as a reliable model.
+- 🟨 **Train Prediction Model** saves a tree only when its initial checks pass. The current evaluation has not established reliable real-world performance.

@@ -54,6 +54,9 @@
 - When building a UI action such as pagination, filtering, editing, or deleting, connect it to real backend logic instead of creating a frontend-only demonstration.
 - For test data, prefer a named Laravel seeder over large pasted Tinker commands. Keep test seeders clearly labelled, repeatable, and limited to test records.
 - After each change, explain what changed, why it is needed, and how the key variables, route, controller, and view connect. Mention checks that were run and any check that could not be run.
+- Teach in small, connected steps using exact code locations and concrete example values; distinguish project variables from library methods and explain the non-obvious parts.
+- Clearly distinguish the pickup deadline (`expiry_time`) from food expiry (`food_expiry_at`), and reservations from completed collection.
+- Keep test implementation details in the background unless requested; do not make test-only steps the focus of the user's learning. Give specific, manageable user actions when needed.
 
 ## Database And Backend
 

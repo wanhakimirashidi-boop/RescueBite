@@ -307,4 +307,24 @@ test('the experimental preview uses an evaluated tree without saving a model', f
         ->assertSee('Prediction at Pickup Deadline')
         ->assertSee('Some unreserved')
         ->assertSee('Do not use them for decisions.');
+
+    // An existing saved model must remain unchanged after another preview.
+    $savedSamples = array_merge(
+        array_fill(0, 10, ['Food', 2.0, 10.0, 5.0, 1]),
+        array_fill(0, 10, ['Food', 8.0, 10.0, 5.0, 1])
+    );
+    $savedLabels = array_merge(
+        array_fill(0, 10, 'no_unsold_quantity'),
+        array_fill(0, 10, 'has_unsold_quantity')
+    );
+    $savedTree = app(FoodListingModelTrainingService::class)->train(new Labeled($savedSamples, $savedLabels));
+    app(FoodListingModelStorageService::class)->save($savedTree);
+    $modelPath = 'prediction-models/food-listing-risk.rbx';
+    $originalModelContents = Storage::disk('local')->get($modelPath);
+
+    $this->actingAs($admin)->post(route('admin.reports.preview-risk-model'), $reportFilters)
+        ->assertRedirect(route('admin.reports', $reportFilters))
+        ->assertSessionHas('risk_experimental_preview');
+
+    expect(Storage::disk('local')->get($modelPath))->toBe($originalModelContents);
 });

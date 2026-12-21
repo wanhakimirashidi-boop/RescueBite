@@ -63,15 +63,15 @@ Last updated: 20 December 2026
 - `routes/console.php` schedules expiry every minute when enabled; `php artisan food-listings:expire` runs it manually regardless of the schedule setting.
 - Role routes use `verified` middleware, but `MustVerifyEmail` remains disabled for the current FYP test-account setup.
 - Set `APP_DEBUG=false` before deployment.
-- `DatabaseSeeder` supplies base accounts. Run `php artisan db:seed --class=AdminReportTestDataSeeder` for repeatable report data without resetting the database.
+- `DatabaseSeeder` supplies base accounts. Do not rerun `AdminReportTestDataSeeder` on demo/ML data without review: it can decrement existing listing quantities.
 
 ## Current Priorities
 
 ### Priority 2: FYP Differentiators
 
-- Unsold-risk ML in progress: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. Admin Reports supports a clearly labelled, unsaved experimental preview using the evaluated tree; normal saving checks still apply. Saved trees store their evaluation counts. Older saved trees load without counts; the complete Admin training-to-prediction flow passes an isolated integration test. Predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies to predictions, report date filters do not; both actions preserve report filters.
+- Unsold-risk ML prototype implemented; reliable model validation remains open: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. Admin Reports supports a labelled experimental preview using the evaluated tree; tests verify it does not replace saved models. Normal saving checks still apply. Saved trees store their evaluation counts. Older saved trees load without counts; the complete Admin training-to-prediction flow passes an isolated integration test. Predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies to predictions, report date filters do not; both actions preserve report filters.
 - Evaluation remains poor: the inspected 19-listing test has a matching-input ceiling of 11/19, equal to baseline; training reports this blocker explicitly. Item names are mostly unseen and outlet is constant in that test; an older-history comparison did not justify adding either. Use an independent future test for final performance; do not request another artificial batch.
-- At completion, record the user's teaching preference in `AGENTS.md` and explain the ML data and flow. Then revisit the November report seeder with the user: it can change stock and contaminate ML outcomes; preserve demo data.
+- November report seeder can change listing stock and contaminate ML outcomes; discuss a safe approach before changing demo data.
 - Preview text, result cards, and prediction labels were simplified; review the layout with the user.
 - Future: predictive waste analytics by item, vendor, category, and day.
 

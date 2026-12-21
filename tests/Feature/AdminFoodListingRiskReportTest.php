@@ -19,7 +19,7 @@ test('the admin report explains when the prediction model is unavailable', funct
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
         ->assertSee('Train Prediction Model')
-        ->assertSee('Predictions are unavailable because a trained model could not be loaded.')
+        ->assertSee('Normal predictions require a saved model. A model can be saved after it passes evaluation.')
         ->assertSee('Estimates whether food will be fully reserved by the pickup deadline. Reservations do not guarantee collection.');
 });
 
@@ -108,7 +108,7 @@ test('the admin report remains available when the model file is unreadable', fun
 
     $this->actingAs($admin)->get(route('admin.reports'))
         ->assertOk()
-        ->assertSee('Predictions are unavailable because a trained model could not be loaded.');
+        ->assertSee('Normal predictions require a saved model. A model can be saved after it passes evaluation.');
 });
 
 test('an admin can train the model from the report and see the result', function () {
