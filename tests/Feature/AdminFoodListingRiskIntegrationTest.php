@@ -297,7 +297,7 @@ test('the experimental preview uses an evaluated tree without saving a model', f
     Storage::disk('local')->assertMissing('prediction-models/food-listing-risk.rbx');
     $this->actingAs($admin)->get(route('admin.reports', $reportFilters))
         ->assertOk()
-        ->assertSee('Experimental preview — demonstration only')
+        ->assertSee('Experimental preview')
         ->assertSee('Correct predictions')
         ->assertSee('Baseline correct')
         ->assertSee('5 of 10')

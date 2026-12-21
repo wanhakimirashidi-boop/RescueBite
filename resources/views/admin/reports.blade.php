@@ -162,7 +162,7 @@
                             </div>
                         @endif
                         <details class="admin-risk-preview-details">
-                            <summary>Preview test results</summary>
+                            <summary>Preview Tree: Test Result</summary>
                             <p class="admin-risk-note">Test results compare predictions with recorded outcomes.</p>
                             <div class="admin-risk-test-results" aria-label="Experimental model test results">
                                 <div><span>Correct predictions</span><strong>{{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
@@ -254,7 +254,7 @@
                     </div>
                 @endif
                 <details class="admin-risk-unavailable admin-risk-independent" @if (session('independent_evaluation_result') || session('independent_evaluation_error') || session('risk_candidate_success') || session('risk_candidate_error')) open @endif>
-                    <summary>Independent tree evaluation</summary>
+                    <summary>Frozen Tree: Later Listing Results</summary>
                     <p class="admin-risk-note">Compare a separate experimental tree with later listing outcomes. This is not the preview or saved model.</p>
                     @if ($independentCandidate && !isset($independentCandidate['unavailable']))
                         <div class="admin-risk-tree-details">

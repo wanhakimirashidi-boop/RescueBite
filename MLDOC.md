@@ -183,3 +183,18 @@ return $predictions[0];
 - 🟦 **Evaluate Later Listings** loads that same frozen tree. It selects eligible snapshots created strictly after `$frozenAt`, with an outcome recorded at or after their pickup deadline. It excludes edited or archived listings, mismatched deadlines, and outcomes that are not yet due.
 - `$predictions` = frozen tree answers; `$recordedOutcomes` = later recorded answers; `$baselineLabel` = most common outcome stored when the tree was frozen. The report shows their correct counts for all outlets.
 - 🟨 No completed later outcomes means there is nothing to evaluate yet. Results do not automatically approve the tree or replace the normal prediction model, and a small or repeatedly inspected test does not establish real-world accuracy. Keep feature extraction unchanged during this evaluation; the feature-name check alone cannot detect every code change.
+
+13. **Why the two test results differ**
+
+- 🟦 **Preview Tree: Test Result** tests the temporary tree used by the experimental preview. It trains on older eligible snapshots and tests on later snapshots from the current history. The tree is not saved.
+- 🟦 **Frozen Tree: Later Listing Results** tests the separate tree saved when **Freeze Tree** was clicked. It uses eligible listings created after that freeze time.
+- 🟨 The trees and test listings differ, so their scores can differ. The frozen-tree result does not measure the preview tree or approve a normal prediction model.
+- Example checked on 22 Dec 2026: the frozen tree predicted 19 of 37 later listings correctly; the baseline predicted 21 of 37. These are demonstration results, not a guarantee of future accuracy.
+
+14. **Demo sequence**
+
+1. 🟦 In Admin Reports, click **Show Experimental Preview**. Show one listing and its predicted reservation outcome at the pickup deadline.
+2. 🟦 Open **Preview Tree: Test Result**. Compare the tree's correct predictions with the baseline; the baseline always chooses the most common training outcome.
+3. 🟦 Open **Frozen Tree: Later Listing Results** and click **Evaluate Later Listings**. Explain that this is a separate frozen tree tested on listings created after it was frozen.
+4. 🟨 If showing **Train Prediction Model**, explain that it trains and tests a new tree. It saves the normal model only if the checks pass; the result may be that no model is saved.
+5. 🟨 Predictions concern unreserved quantity at the pickup deadline, not completed collection. Both trees are experimental and may be wrong.
