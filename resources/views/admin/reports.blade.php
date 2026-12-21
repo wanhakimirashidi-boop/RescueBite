@@ -125,84 +125,14 @@
                     </form>
                 </div>
 
-                <div class="admin-risk-unavailable admin-risk-independent" role="region" aria-label="Independent evaluation">
-                    <strong>Independent evaluation</strong>
-                    <p class="admin-risk-note">Freeze a separate tree now to compare it using later listings. This tree is experimental.</p>
-                    @if ($independentCandidate && !isset($independentCandidate['unavailable']))
-                        <div class="admin-risk-tree-details">
-                            <p>Tree frozen: <strong>{{ $independentCandidate['frozen_at_display'] }}</strong></p>
-                            <p>Training listings: <strong>{{ $independentCandidate['training_count'] }}</strong></p>
-                        </div>
-                        <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets.</p>
-                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
-                            @csrf
-                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
-                            <input type="hidden" name="to_date" value="{{ $toDate }}">
-                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
-                            <button class="admin-submit-button" type="submit">Evaluate Later Listings</button>
-                        </form>
-                    @elseif ($independentCandidate)
-                        <p>Frozen tree details could not be loaded. The existing tree will not be replaced.</p>
-                    @else
-                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.freeze-risk-candidate') }}">
-                            @csrf
-                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
-                            <input type="hidden" name="to_date" value="{{ $toDate }}">
-                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
-                            <button class="admin-submit-button" type="submit">Freeze Tree</button>
-                        </form>
-                    @endif
-                    @if (session('independent_evaluation_error'))
-                        <p class="admin-error-message" role="alert">{{ session('independent_evaluation_error') }}</p>
-                    @endif
-                    @if (session('independent_evaluation_result'))
-                        @if (session('independent_evaluation_result')['status'] === 'no_outcomes')
-                            <p>No eligible later listings have a recorded outcome yet.</p>
-                        @else
-                            <div class="admin-risk-independent-results">
-                                <strong>Later listing results</strong>
-                                <div class="admin-risk-test-results" aria-label="Later listing evaluation results">
-                                    <div><span>Correct predictions</span><strong>{{ session('independent_evaluation_result')['correct_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
-                                    <div><span>Baseline correct</span><strong>{{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
-                                    <div><span>Fully reserved identified</span><strong>{{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}</strong></div>
-                                    <div><span>Some unreserved identified</span><strong>{{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}</strong></div>
-                                </div>
-                                @if (isset(session('independent_evaluation_result')['incorrect_unsold_predictions'], session('independent_evaluation_result')['missed_unsold_predictions']))
-                                    <strong>Incorrect predictions</strong>
-                                    <div class="admin-risk-test-results" aria-label="Incorrect prediction details">
-                                        <div><span>Predicted unreserved, but fully reserved</span><strong>{{ session('independent_evaluation_result')['incorrect_unsold_predictions'] }}</strong></div>
-                                        <div><span>Predicted fully reserved, but some unreserved</span><strong>{{ session('independent_evaluation_result')['missed_unsold_predictions'] }}</strong></div>
-                                    </div>
-                                @endif
-                            </div>
-                            <p class="admin-risk-note">The baseline uses the most common outcome from the frozen tree’s training listings.</p>
-                            <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not approve the tree or replace the normal prediction model.</p>
-                        @endif
-                    @endif
-                    @if (session('risk_candidate_success'))
-                        <p class="admin-success-message" role="status">{{ session('risk_candidate_success') }}</p>
-                    @endif
-                    @if (session('risk_candidate_error'))
-                        <p class="admin-error-message" role="alert">{{ session('risk_candidate_error') }}</p>
-                    @endif
-                </div>
-
                 @if (session('risk_preview_error'))
                     <p class="admin-error-message" role="alert">{{ session('risk_preview_error') }}</p>
                 @endif
 
                 @if (session('risk_experimental_preview'))
                     <div class="admin-risk-unavailable" role="region" aria-label="Experimental prediction preview">
-                        <strong>Experimental preview — demonstration only</strong>
+                        <strong>Experimental preview</strong>
                         <p class="admin-risk-note">Predictions may be unreliable. Do not use them for decisions.</p>
-                        <p class="admin-risk-note">Test results compare predictions with recorded outcomes.</p>
-                        <div class="admin-risk-test-results" aria-label="Experimental model test results">
-                            <div><span>Correct predictions</span><strong>{{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
-                            <div><span>Baseline correct</span><strong>{{ session('risk_experimental_preview')['correct_baseline_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
-                            <div><span>Fully reserved identified</span><strong>{{ session('risk_experimental_preview')['correct_no_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_no_unsold_count'] }}</strong></div>
-                            <div><span>Some unreserved identified</span><strong>{{ session('risk_experimental_preview')['correct_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_unsold_count'] }}</strong></div>
-                        </div>
-                        <p class="admin-risk-note">The baseline always predicts the most common training outcome.</p>
                         <p class="admin-risk-note">Predictions use original listing details. Later reservations and report date filters are not included.</p>
                         @if (count(session('risk_experimental_preview')['predictions']) === 0)
                             <p>No eligible active listings are available for this preview.</p>
@@ -231,6 +161,17 @@
                                 </table>
                             </div>
                         @endif
+                        <details class="admin-risk-preview-details">
+                            <summary>Preview test results</summary>
+                            <p class="admin-risk-note">Test results compare predictions with recorded outcomes.</p>
+                            <div class="admin-risk-test-results" aria-label="Experimental model test results">
+                                <div><span>Correct predictions</span><strong>{{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
+                                <div><span>Baseline correct</span><strong>{{ session('risk_experimental_preview')['correct_baseline_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
+                                <div><span>Fully reserved identified</span><strong>{{ session('risk_experimental_preview')['correct_no_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_no_unsold_count'] }}</strong></div>
+                                <div><span>Some unreserved identified</span><strong>{{ session('risk_experimental_preview')['correct_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_unsold_count'] }}</strong></div>
+                            </div>
+                            <p class="admin-risk-note">The baseline always predicts the most common training outcome.</p>
+                        </details>
                     </div>
                 @endif
 
@@ -312,6 +253,67 @@
                         </table>
                     </div>
                 @endif
+                <details class="admin-risk-unavailable admin-risk-independent" @if (session('independent_evaluation_result') || session('independent_evaluation_error') || session('risk_candidate_success') || session('risk_candidate_error')) open @endif>
+                    <summary>Independent tree evaluation</summary>
+                    <p class="admin-risk-note">Compare a separate experimental tree with later listing outcomes. This is not the preview or saved model.</p>
+                    @if ($independentCandidate && !isset($independentCandidate['unavailable']))
+                        <div class="admin-risk-tree-details">
+                            <p>Tree frozen: <strong>{{ $independentCandidate['frozen_at_display'] }}</strong></p>
+                            <p>Training listings: <strong>{{ $independentCandidate['training_count'] }}</strong></p>
+                        </div>
+                        <p class="admin-risk-note">Evaluation uses later eligible listings from all outlets. Report filters do not limit its results.</p>
+                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.evaluate-risk-candidate') }}">
+                            @csrf
+                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                            <input type="hidden" name="to_date" value="{{ $toDate }}">
+                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                            <button class="admin-submit-button" type="submit">Evaluate Later Listings</button>
+                        </form>
+                    @elseif ($independentCandidate)
+                        <p>Frozen tree details could not be loaded. The existing tree will not be replaced.</p>
+                    @else
+                        <form class="admin-risk-independent-action" method="POST" action="{{ route('admin.reports.freeze-risk-candidate') }}">
+                            @csrf
+                            <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                            <input type="hidden" name="to_date" value="{{ $toDate }}">
+                            <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                            <button class="admin-submit-button" type="submit">Freeze Tree</button>
+                        </form>
+                    @endif
+                    @if (session('independent_evaluation_error'))
+                        <p class="admin-error-message" role="alert">{{ session('independent_evaluation_error') }}</p>
+                    @endif
+                    @if (session('independent_evaluation_result'))
+                        @if (session('independent_evaluation_result')['status'] === 'no_outcomes')
+                            <p>No eligible later listings have a recorded outcome yet.</p>
+                        @else
+                            <div class="admin-risk-independent-results">
+                                <strong>Later listing results</strong>
+                                <div class="admin-risk-test-results" aria-label="Later listing evaluation results">
+                                    <div><span>Correct predictions</span><strong>{{ session('independent_evaluation_result')['correct_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
+                                    <div><span>Baseline correct</span><strong>{{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
+                                    <div><span>Fully reserved identified</span><strong>{{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}</strong></div>
+                                    <div><span>Some unreserved identified</span><strong>{{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}</strong></div>
+                                </div>
+                                @if (isset(session('independent_evaluation_result')['incorrect_unsold_predictions'], session('independent_evaluation_result')['missed_unsold_predictions']))
+                                    <strong>Incorrect predictions</strong>
+                                    <div class="admin-risk-test-results" aria-label="Incorrect prediction details">
+                                        <div><span>Predicted unreserved, but fully reserved</span><strong>{{ session('independent_evaluation_result')['incorrect_unsold_predictions'] }}</strong></div>
+                                        <div><span>Predicted fully reserved, but some unreserved</span><strong>{{ session('independent_evaluation_result')['missed_unsold_predictions'] }}</strong></div>
+                                    </div>
+                                @endif
+                            </div>
+                            <p class="admin-risk-note">The baseline uses the most common outcome from the frozen tree’s training listings.</p>
+                            <p class="admin-risk-note">Early results may change and do not establish real-world accuracy. These results do not approve the tree or replace the normal prediction model.</p>
+                        @endif
+                    @endif
+                    @if (session('risk_candidate_success'))
+                        <p class="admin-success-message" role="status">{{ session('risk_candidate_success') }}</p>
+                    @endif
+                    @if (session('risk_candidate_error'))
+                        <p class="admin-error-message" role="alert">{{ session('risk_candidate_error') }}</p>
+                    @endif
+                </details>
             </section>
 
             <section class="admin-card admin-light-card admin-light-card-green" aria-labelledby="outlet-savings-title">
