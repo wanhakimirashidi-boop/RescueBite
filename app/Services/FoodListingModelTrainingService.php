@@ -33,7 +33,9 @@ class FoodListingModelTrainingService
         }
 
         // Otherwise, create a decision tree & call Rubix's train() method
-        $decisionTree = new ClassificationTree(3);
+        // Consider every dataset feature at each split instead of Rubix's random subset.
+        $featureCount = $trainingDataset->numFeatures();
+        $decisionTree = new ClassificationTree(3, 5, 1e-7, $featureCount);
         $decisionTree->train($trainingDataset);
 
         return $decisionTree;

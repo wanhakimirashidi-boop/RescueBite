@@ -90,7 +90,7 @@ php artisan food-listings:demonstrate-risk-evaluation
 ```
 
 - `training-summary` = counts eligible recorded snapshots for each answer. It also counts groups where the tree receives the same five inputs but the recorded outcomes differ. Different outcomes can happen naturally; they do not automatically indicate incorrect data.
-- `evaluate-risk-model` = evaluates available real recorded examples; it does not save a model.
+- `evaluate-risk-model` = evaluates recorded examples without saving a model. It also shows the maximum correct answers possible on that test set for a deterministic model using the same inputs: each group of matching inputs can receive only one answer. This limit describes the test set, not real-world accuracy.
 - `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model. If a check fails, the command explains the first failed check; no new model is saved.
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.
 
@@ -117,11 +117,12 @@ return new Labeled($samples, $labels);
 
 - **Rubix learns** - [FoodListingModelTrainingService.php](app/Services/FoodListingModelTrainingService.php) calls [Rubix ClassificationTree.php](vendor/rubix/ml/src/Classifiers/ClassificationTree.php).
   - `$trainingDataset` = Rubix dataset containing the selected listing samples and their recorded answers.
-  - `$decisionTree` = the Rubix model. `ClassificationTree(3)` limits the tree's maximum height to 3.
+  - `$decisionTree` = the Rubix model. The first value `3` limits its maximum height; `$featureCount` lets Rubix consider all dataset features at each split. With our five inputs, `$featureCount` is `5`.
   - Rubix `train()` checks the dataset and calls its own `grow()` method to build the tree.
 
 ```php
-$decisionTree = new ClassificationTree(3);
+$featureCount = $trainingDataset->numFeatures();
+$decisionTree = new ClassificationTree(3, 5, 1e-7, $featureCount);
 $decisionTree->train($trainingDataset);
 ```
 

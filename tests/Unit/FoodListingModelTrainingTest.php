@@ -2,6 +2,7 @@
 
 use App\Services\FoodListingModelTrainingService;
 use Rubix\ML\Datasets\Labeled;
+use Rubix\ML\Datasets\Unlabeled;
 
 test('training requires enough examples of both outcomes', function () {
     $trainingService = new FoodListingModelTrainingService();
@@ -31,4 +32,31 @@ test('a decision tree can train on a balanced synthetic dataset', function () {
 
     expect($decisionTree)->not->toBeNull();
     expect($decisionTree->trained())->toBeTrue();
+});
+
+
+test('the tree considers all five listing features during training', function () {
+    $samples = [];
+    $labels = [];
+
+    for ($listingNumber = 0; $listingNumber < 20; $listingNumber++) {
+        $quantity = 1.0;
+        $label = 'no_unsold_quantity';
+
+        if ($listingNumber >= 10) {
+            $quantity = 8.0;
+            $label = 'has_unsold_quantity';
+        }
+
+        $samples[] = ['Food', $quantity, 10.0, 5.0, 1];
+        $labels[] = $label;
+    }
+
+    $decisionTree = (new FoodListingModelTrainingService())->train(new Labeled($samples, $labels));
+
+    expect($decisionTree->params()['max features'])->toBe(5);
+    expect($decisionTree->predict(new Unlabeled([
+        ['Food', 1.0, 10.0, 5.0, 1],
+        ['Food', 8.0, 10.0, 5.0, 1],
+    ])))->toBe(['no_unsold_quantity', 'has_unsold_quantity']);
 });

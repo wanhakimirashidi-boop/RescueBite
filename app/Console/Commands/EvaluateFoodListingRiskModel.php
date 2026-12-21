@@ -37,6 +37,11 @@ class EvaluateFoodListingRiskModel extends Command
         $this->line('Correctly identified no quantity left unreserved: ' . $evaluationResult['correct_no_unsold_predictions'] . ' of ' . $evaluationResult['test_no_unsold_count']);
         $this->line('Correctly identified some quantity left unreserved: ' . $evaluationResult['correct_unsold_predictions'] . ' of ' . $evaluationResult['test_unsold_count']);
         $this->line('Baseline correct: ' . $evaluationResult['correct_baseline_predictions'] . ' of ' . $evaluationResult['test_count']);
+        $this->line('Maximum possible with matching test inputs: ' . $evaluationResult['matching_input_max_correct'] . ' of ' . $evaluationResult['test_count']);
+
+        if ($evaluationResult['matching_input_max_correct'] <= $evaluationResult['correct_baseline_predictions']) {
+            $this->warn('These test inputs cannot produce a score above the baseline with a deterministic model.');
+        }
         $this->line('Baseline answer: ' . $evaluationResult['baseline_label']);
         $this->line('A small test set does not establish real-world accuracy.');
 

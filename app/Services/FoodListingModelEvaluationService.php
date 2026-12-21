@@ -74,6 +74,32 @@ class FoodListingModelEvaluationService
         $trainingLabels = $trainingDataset->labels();                                   // trainingLabels: contain answers from study material
         $testLabels = $testDataset->labels();                                           // testLabels: contain real answers (no_unsold_quantity & has_unsold_quantity)
         
+        // Count each recorded answer for test listings with identical model inputs.
+        $matchingTestSamples = [];
+
+        foreach ($testDataset->samples() as $i => $testSample) {
+            $sampleKey = json_encode($testSample, JSON_THROW_ON_ERROR);
+
+            if (!isset($matchingTestSamples[$sampleKey])) {
+                $matchingTestSamples[$sampleKey] = [
+                    'no_unsold_quantity' => 0,
+                    'has_unsold_quantity' => 0,
+                ];
+            }
+
+            $matchingTestSamples[$sampleKey][$testLabels[$i]]++;
+        }
+
+        // Identical inputs must receive the same answer from a deterministic model.
+        $matchingInputMaxCorrect = 0;
+
+        foreach ($matchingTestSamples as $matchingTestSample) {
+            $matchingInputMaxCorrect += max(
+                $matchingTestSample['no_unsold_quantity'],
+                $matchingTestSample['has_unsold_quantity']
+            );
+        }
+
         // ASK THE TREE TO PREDICT ANSWERS
         $predictions = $decisionTree->predict(                                          // predictions: tree's answer (has_unsold_quantity OR no_unsold_quantity)
             new Unlabeled($testDataset->samples())  // take the listing details from test dataset. new Unlabeled pass those details to the tree without the answers
@@ -142,6 +168,7 @@ class FoodListingModelEvaluationService
             'training_count' => $trainingDataset->numSamples(),
             'test_count' => $testDataset->numSamples(),
             'correct_predictions' => $correctPredictions,
+            'matching_input_max_correct' => $matchingInputMaxCorrect,
             'correct_no_unsold_predictions' => $correctNoUnsoldPredictions,
             'correct_unsold_predictions' => $correctUnsoldPredictions,
             'correct_baseline_predictions' => $correctBaselinePredictions,
