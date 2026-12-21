@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\FoodListingPredictionSnapshot;
+use App\Services\FoodListingTrainingDataService;
 use Illuminate\Console\Command;
 
 // to show the number of eligible listing outcomes available for training
@@ -12,7 +13,7 @@ class ShowFoodListingTrainingSummary extends Command
 
     protected $description = 'Shows the number of eligible listing outcomes available for training';
 
-    public function handle(): int
+    public function handle(FoodListingTrainingDataService $trainingDataService): int
     {
         $eligibleOutcomes = FoodListingPredictionSnapshot::where('eligible_for_training', true)
             ->whereNotNull('outcome_recorded_at')
@@ -41,6 +42,13 @@ class ShowFoodListingTrainingSummary extends Command
         $this->line('Some quantity left unreserved: ' . $UnsoldCount);
         $this->line('Eligible snapshots waiting for an outcome: ' . $pendingOutcomeCount);
         $this->line('Snapshots not eligible for training: ' . $ineligibleCount);
+
+        $trainingExamples = $trainingDataService->getTrainingExamples();
+        $matchingFeatures = $trainingDataService->summarizeMatchingFeatures($trainingExamples);
+
+        $this->line('Matching-input groups with both outcomes: ' . $matchingFeatures['mixed_group_count']);
+        $this->line('Listings in those groups: ' . $matchingFeatures['mixed_listing_count']);
+        $this->line('Matching inputs can have different outcomes; this does not automatically mean the data is incorrect.');
 
         return Command::SUCCESS;
     }

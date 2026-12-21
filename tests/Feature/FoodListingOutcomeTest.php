@@ -156,6 +156,8 @@ test('the training summary counts only eligible recorded outcomes', function () 
         ->expectsOutput('Some quantity left unreserved: 1')
         ->expectsOutput('Eligible snapshots waiting for an outcome: 1')
         ->expectsOutput('Snapshots not eligible for training: 1')
+        ->expectsOutput('Matching-input groups with both outcomes: 1')
+        ->expectsOutput('Listings in those groups: 2')
         ->assertSuccessful();
 });
 
@@ -248,4 +250,30 @@ test('prediction skips untrained models and listings that cannot be predicted', 
     $listing->quantity = 0;
     $snapshot->setRelation('foodListing', $listing);
     expect($predictionService->predict($tree, $snapshot))->toBeNull();
+});
+
+
+test('matching feature summary excludes groups with only one outcome', function () {
+    $features = [
+        'category' => 'Food',
+        'initial_quantity' => 5,
+        'original_price' => 10.0,
+        'discounted_price' => 5.0,
+        'pickup_day_of_week' => 1,
+    ];
+    $otherFeatures = $features;
+    $otherFeatures['initial_quantity'] = 8;
+
+    $trainingExamples = [
+        ['features' => $features, 'has_unsold_quantity' => false],
+        ['features' => $features, 'has_unsold_quantity' => true],
+        ['features' => $features, 'has_unsold_quantity' => true],
+        ['features' => $otherFeatures, 'has_unsold_quantity' => true],
+    ];
+
+    $summary = app(FoodListingTrainingDataService::class)->summarizeMatchingFeatures($trainingExamples);
+
+    expect($summary)->toBe(['mixed_group_count' => 1, 'mixed_listing_count' => 3]);
+    expect(app(FoodListingTrainingDataService::class)->summarizeMatchingFeatures([]))
+        ->toBe(['mixed_group_count' => 0, 'mixed_listing_count' => 0]);
 });

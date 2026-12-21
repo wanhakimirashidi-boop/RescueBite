@@ -89,7 +89,7 @@ php artisan food-listings:train-risk-model
 php artisan food-listings:demonstrate-risk-evaluation
 ```
 
-- `training-summary` = counts eligible recorded snapshots for each answer.
+- `training-summary` = counts eligible recorded snapshots for each answer. It also counts groups where the tree receives the same five inputs but the recorded outcomes differ. Different outcomes can happen naturally; they do not automatically indicate incorrect data.
 - `evaluate-risk-model` = evaluates available real recorded examples; it does not save a model.
 - `train-risk-model` = trains and evaluates a model, then saves that same model if initial checks pass. A successful later run replaces the existing model. If a check fails, the command explains the first failed check; no new model is saved.
 - `demonstrate-risk-evaluation` = uses generated examples **in memory only**. It shows how many predictions were correct for each recorded outcome. Its result is not real-world accuracy and does not change the report data.

@@ -43,6 +43,48 @@ class FoodListingTrainingDataService
         return $trainingExamples;
     }
 
+    // Counts groups with the same model inputs but both recorded outcomes
+    public function summarizeMatchingFeatures(array $trainingExamples): array
+    {
+        $featureGroups = [];
+
+        foreach ($trainingExamples as $trainingExample) {
+            $sample = $this->makeSample($trainingExample['features']);
+            $featureKey = json_encode($sample, JSON_THROW_ON_ERROR);
+
+            if (!isset($featureGroups[$featureKey])) {
+                $featureGroups[$featureKey] = [
+                    'listing_count' => 0,
+                    'has_no_unsold' => false,
+                    'has_unsold' => false,
+                ];
+            }
+
+            $featureGroups[$featureKey]['listing_count']++;
+
+            if ($trainingExample['has_unsold_quantity']) {
+                $featureGroups[$featureKey]['has_unsold'] = true;
+            } else {
+                $featureGroups[$featureKey]['has_no_unsold'] = true;
+            }
+        }
+
+        $mixedGroupCount = 0;
+        $mixedListingCount = 0;
+
+        foreach ($featureGroups as $featureGroup) {
+            if ($featureGroup['has_no_unsold'] && $featureGroup['has_unsold']) {
+                $mixedGroupCount++;
+                $mixedListingCount += $featureGroup['listing_count'];
+            }
+        }
+
+        return [
+            'mixed_group_count' => $mixedGroupCount,
+            'mixed_listing_count' => $mixedListingCount,
+        ];
+    }
+
     // Reads details saved when vendor created listing
     public function getSnapshotFeatures(FoodListingPredictionSnapshot $snapshot): array
     {

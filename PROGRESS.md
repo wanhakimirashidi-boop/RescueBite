@@ -70,7 +70,7 @@ Last updated: 20 December 2026
 ### Priority 2: FYP Differentiators
 
 - Unsold-risk ML in progress: snapshot -> recorded outcome -> Rubix tree -> chronological evaluation -> private model -> Admin Reports. See `MLDOC.md` for flow and commands. The saved tree is the evaluated tree; predictions concern unreserved quantity at the pickup deadline, not collection or exact quantity. Admin outlet filter applies, report date filters do not.
-- Tree evaluation remains poor after four data-entry retries; identical inputs can have different outcomes. Investigate inputs, data provenance, and evaluation; do not request another artificial batch as a fix. Initial checks and synthetic tests do not establish accuracy. Training reports the first failed check.
+- Tree evaluation remains poor after four data-entry retries. The read-only `training-summary` reports matching-input groups with both outcomes; investigate inputs, data provenance, and evaluation rather than requesting another artificial batch. Initial checks and synthetic tests do not establish accuracy. Training reports the first failed check.
 - At completion, record the user's teaching preference in `AGENTS.md` and explain the ML data and flow. Then revisit the November report seeder with the user: it can change stock and contaminate ML outcomes; preserve demo data.
 - Future: predictive waste analytics by item, vendor, category, and day.
 
