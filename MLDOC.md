@@ -77,7 +77,7 @@ return $predictions[0];
 - 🟦 **Workflow & Purpose**
   - [web.php](routes/web.php) → [AdminReportController.php](app/Http/Controllers/AdminReportController.php) → `AdminFoodListingRiskService.php` → [reports.blade.php](resources/views/admin/reports.blade.php).
   - `$riskPredictions['model_available']` = whether a trained model was loaded.
-  - `$riskPredictions['predictions']` = listing details and each tree answer.
+  - `$riskPredictions['predictions']` = listing details, snapshot initial quantity, and each tree answer.
 - If no model exists or the saved model cannot be loaded, the Admin report displays the model-unavailable message and eligible recorded outcome counts across all outlets. Loading errors are recorded for troubleshooting. The outlet filter applies to predictions; historical report date filters do not.
 
 7. **Commands for checking the flow**

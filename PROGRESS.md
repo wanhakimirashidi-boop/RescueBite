@@ -70,7 +70,7 @@ Last updated: 20 December 2026
 ### Priority 2: FYP Differentiators
 
 - Unsold-risk ML is in progress: snapshots -> recorded outcomes -> Rubix decision tree -> evaluation -> private model -> Admin Reports. See `MLDOC.md` for the detailed flow.
-- Admin predictions respect the outlet filter, not report date filters. Missing or unreadable models show an unavailable message. Synthetic data has verified the flow, not real-world accuracy.
+- Admin predictions show snapshot initial quantity and respect the outlet filter, not report date filters. Missing or unreadable models show an unavailable message. Synthetic data has verified the flow, not real-world accuracy.
 - Check data with `php artisan food-listings:training-summary`; use `food-listings:evaluate-risk-model` to evaluate and `food-listings:train-risk-model` to save after initial checks pass. The demonstration command uses synthetic examples only.
 - Remaining: collect sufficient suitable real outcomes, evaluate and verify the model and Admin flow. Initial checks are not proof of accuracy; the saved tree is retrained after evaluation.
 - On completion: add the user's step-by-step teaching preference to `AGENTS.md` and explain the final ML data and flow.

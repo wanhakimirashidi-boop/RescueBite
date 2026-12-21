@@ -51,7 +51,7 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
         FoodListingPredictionSnapshot::create([
             'food_listing_id' => $listing->id,
             'category' => 'Food',
-            'initial_quantity' => 5,
+            'initial_quantity' => 9,
             'original_price' => 10,
             'discounted_price' => 5,
             'pickup_start_at' => $listing->pickup_start_at,
@@ -66,6 +66,7 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
         ->get(route('admin.reports', ['outlet_id' => $outlets[0]->id]))
         ->assertOk()
         ->assertSee('Selected Meal')
+        ->assertSee('<td>9</td>', false)
         ->assertDontSee('Other Meal')
         ->assertSee('quantity left unreserved');
 });

@@ -30,7 +30,7 @@ test('the admin report passes the outlet filter and displays a predicted outcome
     $riskService = Mockery::mock(AdminFoodListingRiskService::class);
     $riskService->shouldReceive('getPredictions')->once()->with((string) $outlet->id)
         ->andReturn(['model_available' => true, 'predictions' => [
-            ['food_listing' => $listing, 'prediction' => 'has_unsold_quantity'],
+            ['food_listing' => $listing, 'initial_quantity' => 9, 'prediction' => 'has_unsold_quantity'],
         ]]);
     $this->app->instance(AdminFoodListingRiskService::class, $riskService);
 

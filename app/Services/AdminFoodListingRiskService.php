@@ -54,6 +54,7 @@ class AdminFoodListingRiskService
             if ($prediction) {
                 $predictions[] = [
                     'food_listing' => $snapshot->foodListing,
+                    'initial_quantity' => $snapshot->initial_quantity,
                     'prediction' => $prediction,
                 ];
             }
