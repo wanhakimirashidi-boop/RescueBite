@@ -29,6 +29,12 @@ class TrainFoodListingRiskModel extends Command
             return Command::FAILURE;
         }
 
+        if ($workflowResult === 'matching_inputs_limit') {
+            $this->warn('Model not saved: matching test inputs with different outcomes cannot beat the baseline on this test.');
+
+            return Command::FAILURE;
+        }
+
         if ($workflowResult === 'missed_outcome') {
             $this->warn('Model not saved: the tree did not correctly identify both outcomes in the test listings.');
 

@@ -132,6 +132,7 @@ test('the report explains why the model was not saved', function (string $workfl
 })->with([
     ['insufficient_data', 'The model was not saved. There are not enough suitable recorded listing outcomes.'],
     ['insufficient_test_examples', 'The model was not saved. The evaluation needs at least 10 test listings, including at least 2 of each outcome.'],
+    ['matching_inputs_limit', 'The model was not saved. Some test listings have identical details but different outcomes, so these inputs cannot beat the baseline on this test.'],
     ['missed_outcome', 'The model was not saved. It did not correctly identify both outcomes in the test listings.'],
     ['baseline_not_exceeded', 'The model was not saved. It did not perform better than the simple baseline.'],
 ]);
@@ -155,6 +156,7 @@ test('the report displays the evaluation counts from the same training attempt',
         'test_count' => 19,
         'correct_predictions' => 11,
         'correct_baseline_predictions' => 11,
+        'matching_input_max_correct' => 11,
         'correct_no_unsold_predictions' => 11,
         'test_no_unsold_count' => 11,
         'correct_unsold_predictions' => 0,
@@ -175,6 +177,7 @@ test('the report displays the evaluation counts from the same training attempt',
         ->assertOk()
         ->assertSee('Correct predictions: 11 of 19 listings.')
         ->assertSee('Simple baseline: 11 of 19 listings.')
+        ->assertSee('Best possible when matching listing details receive the same prediction: 11 of 19 listings.')
         ->assertSee('Correctly identified some quantity left unreserved: 0 of 8 listings.');
 });
 

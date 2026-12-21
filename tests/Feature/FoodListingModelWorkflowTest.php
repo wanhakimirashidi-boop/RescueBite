@@ -36,6 +36,7 @@ test('the workflow does not save when the tree does not beat the baseline', func
         'correct_unsold_predictions' => 2,
         'correct_predictions' => 5,
         'correct_baseline_predictions' => 5,
+        'matching_input_max_correct' => 10,
     ]);
 
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
@@ -63,6 +64,7 @@ test('the workflow saves the evaluated tree after the initial checks pass', func
         'correct_unsold_predictions' => 3,
         'correct_predictions' => 7,
         'correct_baseline_predictions' => 5,
+        'matching_input_max_correct' => 10,
         'decision_tree' => $decisionTree,
     ]);
 
@@ -96,6 +98,7 @@ test('the workflow does not save when the tree misses an entire outcome', functi
         'correct_unsold_predictions' => 0,
         'correct_predictions' => 8,
         'correct_baseline_predictions' => 2,
+        'matching_input_max_correct' => 10,
     ]);
 
     $storageService = Mockery::mock(FoodListingModelStorageService::class);
@@ -123,4 +126,28 @@ test('the workflow does not save when the test group is too small', function () 
     $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
 
     expect($workflow->trainAndSave()['status'])->toBe('insufficient_test_examples');
+});
+
+
+test('the workflow reports when matching test inputs cannot beat the baseline', function () {
+    $trainingDataService = Mockery::mock(FoodListingTrainingDataService::class);
+    $trainingDataService->shouldReceive('getTrainingExamples')->once()->andReturn([]);
+
+    $evaluationService = Mockery::mock(FoodListingModelEvaluationService::class);
+    $evaluationService->shouldReceive('evaluate')->once()->with([])->andReturn([
+        'test_count' => 19,
+        'test_no_unsold_count' => 11,
+        'test_unsold_count' => 8,
+        'matching_input_max_correct' => 11,
+        'correct_baseline_predictions' => 11,
+    ]);
+
+    $storageService = Mockery::mock(FoodListingModelStorageService::class);
+    $storageService->shouldNotReceive('save');
+    $workflow = new FoodListingModelWorkflowService($trainingDataService, $evaluationService, $storageService);
+
+    $trainingResult = $workflow->trainAndSave();
+
+    expect($trainingResult['status'])->toBe('matching_inputs_limit');
+    expect($trainingResult['evaluation']['matching_input_max_correct'])->toBe(11);
 });

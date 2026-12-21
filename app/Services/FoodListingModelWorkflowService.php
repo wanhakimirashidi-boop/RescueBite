@@ -43,6 +43,11 @@ class FoodListingModelWorkflowService
             return ['status' => 'insufficient_test_examples', 'evaluation' => $evaluationMetrics];
         }
 
+        // Matching inputs must receive the same prediction from this tree
+        if ($evaluationResult['matching_input_max_correct'] <= $evaluationResult['correct_baseline_predictions']) {
+            return ['status' => 'matching_inputs_limit', 'evaluation' => $evaluationMetrics];
+        }
+
         if ($evaluationResult['correct_no_unsold_predictions'] < 1
             || $evaluationResult['correct_unsold_predictions'] < 1) {
             return ['status' => 'missed_outcome', 'evaluation' => $evaluationMetrics];

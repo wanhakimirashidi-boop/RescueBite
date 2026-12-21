@@ -22,6 +22,7 @@ test('the training command explains why evaluation did not pass', function (stri
         ->assertFailed();
 })->with([
     ['insufficient_test_examples', 'Model not saved: evaluation needs at least 10 test listings, including at least 2 of each outcome.'],
+    ['matching_inputs_limit', 'Model not saved: matching test inputs with different outcomes cannot beat the baseline on this test.'],
     ['missed_outcome', 'Model not saved: the tree did not correctly identify both outcomes in the test listings.'],
     ['baseline_not_exceeded', 'Model not saved: the tree did not get more test listings correct than the baseline.'],
 ]);

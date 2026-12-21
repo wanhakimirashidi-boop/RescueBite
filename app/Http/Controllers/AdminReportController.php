@@ -98,6 +98,12 @@ class AdminReportController extends Controller
                 ->with('risk_training_evaluation', $trainingResult['evaluation']);
         }
 
+        if ($workflowResult === 'matching_inputs_limit') {
+            return redirect()->route('admin.reports')
+                ->with('risk_training_error', 'The model was not saved. Some test listings have identical details but different outcomes, so these inputs cannot beat the baseline on this test.')
+                ->with('risk_training_evaluation', $trainingResult['evaluation']);
+        }
+
         if ($workflowResult === 'missed_outcome') {
             return redirect()->route('admin.reports')
                 ->with('risk_training_error', 'The model was not saved. It did not correctly identify both outcomes in the test listings.')

@@ -78,3 +78,88 @@ test('admin predictions load a saved tree and respect the outlet filter', functi
         ->assertDontSee('Other Meal')
         ->assertSee('quantity left unreserved');
 });
+
+test('an admin can train, save, and display predictions through the complete workflow', function () {
+    Storage::fake('local');
+    $vendor = User::factory()->create(['role' => 'vendor']);
+    $outlet = VendorOutlet::create([
+        'user_id' => $vendor->id,
+        'outlet_name' => 'Integration Outlet',
+        'outlet_location' => 'Integration Location',
+    ]);
+
+    for ($listingNumber = 0; $listingNumber < 50; $listingNumber++) {
+        $createdAt = now()->subDays(60)->addHours($listingNumber * 2);
+        $pickupDeadline = $createdAt->copy()->addMinutes(30);
+        $initialQuantity = 2;
+        $unsoldQuantity = 0;
+
+        if ($listingNumber % 2 === 1) {
+            $initialQuantity = 8;
+            $unsoldQuantity = 2;
+        }
+
+        $listing = FoodListing::create([
+            'vendor_outlet_id' => $outlet->id,
+            'item_name' => 'Historical Meal ' . $listingNumber,
+            'category' => 'Food',
+            'quantity' => $unsoldQuantity,
+            'original_price' => 10,
+            'discounted_price' => 5,
+            'pickup_start_at' => $createdAt->copy()->addMinutes(10),
+            'expiry_time' => $pickupDeadline,
+            'status' => 'expired',
+        ]);
+
+        $snapshot = FoodListingPredictionSnapshot::create([
+            'food_listing_id' => $listing->id,
+            'category' => 'Food',
+            'initial_quantity' => $initialQuantity,
+            'original_price' => 10,
+            'discounted_price' => 5,
+            'pickup_start_at' => $listing->pickup_start_at,
+            'pickup_deadline_at' => $pickupDeadline,
+            'unsold_quantity' => $unsoldQuantity,
+            'outcome_recorded_at' => $pickupDeadline->copy()->addMinute(),
+            'eligible_for_training' => true,
+        ]);
+        $snapshot->created_at = $createdAt;
+        $snapshot->save();
+    }
+
+    $pickupDeadline = now()->addHour();
+    $activeListing = FoodListing::create([
+        'vendor_outlet_id' => $outlet->id,
+        'item_name' => 'Active Integration Meal',
+        'category' => 'Food',
+        'quantity' => 8,
+        'original_price' => 10,
+        'discounted_price' => 5,
+        'pickup_start_at' => now()->addMinutes(10),
+        'expiry_time' => $pickupDeadline,
+        'status' => 'active',
+    ]);
+    FoodListingPredictionSnapshot::create([
+        'food_listing_id' => $activeListing->id,
+        'category' => 'Food',
+        'initial_quantity' => 8,
+        'original_price' => 10,
+        'discounted_price' => 5,
+        'pickup_start_at' => $activeListing->pickup_start_at,
+        'pickup_deadline_at' => $pickupDeadline,
+        'eligible_for_training' => true,
+    ]);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->post(route('admin.reports.train-risk-model'))
+        ->assertRedirect(route('admin.reports'))
+        ->assertSessionHas('risk_training_success');
+
+    Storage::disk('local')->assertExists('prediction-models/food-listing-risk.rbx');
+    $this->actingAs($admin)->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('Saved model test results')
+        ->assertSee('Correct predictions: 10 of 10 listings.')
+        ->assertSee('Active Integration Meal')
+        ->assertSee('Predicted: Some quantity left unreserved');
+});
