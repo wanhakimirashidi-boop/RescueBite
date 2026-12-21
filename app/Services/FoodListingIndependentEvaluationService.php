@@ -209,6 +209,8 @@ class FoodListingIndependentEvaluationService
             'test_unsold_count' => $unsoldCount,
             'correct_no_unsold_predictions' => $correctNoUnsoldPredictions,
             'correct_unsold_predictions' => $correctUnsoldPredictions,
+            'incorrect_unsold_predictions' => $noUnsoldCount - $correctNoUnsoldPredictions,     // show both type of incorrect predictions (here and below it)
+            'missed_unsold_predictions' => $unsoldCount - $correctUnsoldPredictions,
         ];
     }
 

@@ -164,6 +164,10 @@
                                     <div><span>Baseline correct</span><strong>{{ session('independent_evaluation_result')['correct_baseline_predictions'] }} of {{ session('independent_evaluation_result')['test_count'] }}</strong></div>
                                     <div><span>Fully reserved identified</span><strong>{{ session('independent_evaluation_result')['correct_no_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_no_unsold_count'] }}</strong></div>
                                     <div><span>Some unreserved identified</span><strong>{{ session('independent_evaluation_result')['correct_unsold_predictions'] }} of {{ session('independent_evaluation_result')['test_unsold_count'] }}</strong></div>
+                                    @if (isset(session('independent_evaluation_result')['incorrect_unsold_predictions'], session('independent_evaluation_result')['missed_unsold_predictions']))
+                                        <div><span>Predicted unreserved, but fully reserved</span><strong>{{ session('independent_evaluation_result')['incorrect_unsold_predictions'] }}</strong></div>
+                                        <div><span>Predicted fully reserved, but some unreserved</span><strong>{{ session('independent_evaluation_result')['missed_unsold_predictions'] }}</strong></div>
+                                    @endif
                                 </div>
                             </div>
                             <p class="admin-risk-note">The baseline uses the most common outcome from the frozen tree’s training listings.</p>

@@ -193,6 +193,8 @@ test('independent evaluation uses only valid completed snapshots created after f
     expect($result['correct_baseline_predictions'])->toBe(1);
     expect($result['test_no_unsold_count'])->toBe(1);
     expect($result['test_unsold_count'])->toBe(1);
+    expect($result['incorrect_unsold_predictions'])->toBe(0);
+    expect($result['missed_unsold_predictions'])->toBe(0);
     expect(Storage::disk('local')->get($candidatePath))->toBe($candidateContents);
     Storage::disk('local')->assertMissing('prediction-models/food-listing-risk.rbx');
 });
@@ -272,6 +274,8 @@ test('the admin report displays independent results without approving the candid
         'test_unsold_count' => 1,
         'correct_no_unsold_predictions' => 1,
         'correct_unsold_predictions' => 1,
+        'incorrect_unsold_predictions' => 0,
+        'missed_unsold_predictions' => 0,
     ];
 
     $admin = User::factory()->create(['role' => 'admin']);
