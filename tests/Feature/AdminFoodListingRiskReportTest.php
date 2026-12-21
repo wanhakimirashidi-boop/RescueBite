@@ -20,8 +20,7 @@ test('the admin report explains when the prediction model is unavailable', funct
         ->assertOk()
         ->assertSee('Train Prediction Model')
         ->assertSee('Predictions are unavailable because a trained model could not be loaded.')
-        ->assertSee('Estimates show whether any quantity may remain unreserved at the pickup deadline.')
-        ->assertSee('They do not predict the exact quantity or whether reserved food will be collected.');
+        ->assertSee('Estimates whether food will be fully reserved by the pickup deadline. Reservations do not guarantee collection.');
 });
 
 test('the admin report passes the outlet filter and displays a predicted outcome', function () {
@@ -295,4 +294,30 @@ test('training rejects invalid report filters before running the workflow', func
     $this->actingAs($admin)->from(route('admin.reports'))
         ->post(route('admin.reports.train-risk-model'), ['from_date' => '2026-11-30', 'to_date' => '2026-11-01'])
         ->assertSessionHasErrors('to_date');
+});
+
+
+test('the experimental preview shows clear labels for both predictions', function () {
+    $previewResult = [
+        'test_count' => 10,
+        'correct_predictions' => 5,
+        'correct_baseline_predictions' => 5,
+        'correct_no_unsold_predictions' => 5,
+        'test_no_unsold_count' => 5,
+        'correct_unsold_predictions' => 0,
+        'test_unsold_count' => 5,
+        'predictions' => [
+            ['item_name' => 'Meal A', 'outlet_name' => 'Outlet', 'pickup_deadline' => '20 Dec 2026, 5:00 PM', 'initial_quantity' => 5, 'available_quantity' => 3, 'prediction' => 'has_unsold_quantity'],
+            ['item_name' => 'Meal B', 'outlet_name' => 'Outlet', 'pickup_deadline' => '20 Dec 2026, 5:00 PM', 'initial_quantity' => 5, 'available_quantity' => 3, 'prediction' => 'no_unsold_quantity'],
+        ],
+    ];
+
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->withSession(['risk_experimental_preview' => $previewResult])
+        ->get(route('admin.reports'))
+        ->assertOk()
+        ->assertSee('Some unreserved')
+        ->assertSee('Fully reserved')
+        ->assertSee('Reservations do not guarantee collection.')
+        ->assertSee('Do not use them for decisions.');
 });

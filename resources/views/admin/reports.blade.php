@@ -102,28 +102,28 @@
             <section class="admin-card admin-light-card admin-light-card-purple" aria-labelledby="unsold-predictions-title">
                 <div class="admin-card-header">
                     <h2 id="unsold-predictions-title">Unsold Quantity Predictions</h2>
-                    <p>Estimates use original listing details. The outlet filter applies; the historical date filters do not.</p>
-                    <p>Estimates show whether any quantity may remain unreserved at the pickup deadline. They do not predict the exact quantity or whether reserved food will be collected.</p>
-                    <p>Predictions are estimates and do not reflect later reservations.</p>
+                    <p>Estimates whether food will be fully reserved by the pickup deadline. Reservations do not guarantee collection.</p>
                 </div>
 
-                <form method="POST" action="{{ route('admin.reports.train-risk-model') }}">
-                    @csrf
-                    <input type="hidden" name="from_date" value="{{ $fromDate }}">          {{-- send these selected dates to AdminReportController on function trainRiskModel --}}
-                    <input type="hidden" name="to_date" value="{{ $toDate }}">
-                    <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
-                    <button class="admin-submit-button" type="submit">Train Prediction Model</button>
-                    <p>Uses recorded outcomes from all outlets. A model is saved only if it passes the initial checks. A successful run replaces the previous model; if the checks fail, a previously saved model is not replaced.</p>
-                </form>
+                <div class="admin-risk-actions">
+                    <form method="POST" action="{{ route('admin.reports.train-risk-model') }}">
+                        @csrf
+                        <input type="hidden" name="from_date" value="{{ $fromDate }}">          {{-- send these selected dates to AdminReportController on function trainRiskModel --}}
+                        <input type="hidden" name="to_date" value="{{ $toDate }}">
+                        <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                        <button class="admin-submit-button" type="submit">Train Prediction Model</button>
+                        <p class="admin-risk-note">Uses past result from all outlets. Saves/replaces the model only if checks pass</p>
+                    </form>
 
-                <form method="POST" action="{{ route('admin.reports.preview-risk-model') }}">
-                    @csrf
-                    <input type="hidden" name="from_date" value="{{ $fromDate }}">
-                    <input type="hidden" name="to_date" value="{{ $toDate }}">
-                    <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
-                    <button class="admin-submit-button" type="submit">Show Experimental Preview</button>
-                    <p>For demonstration only. Evaluates eligible recorded outcomes from all outlets and shows up to 20 eligible active listings for the selected outlet. The tree is not saved.</p>
-                </form>
+                    <form method="POST" action="{{ route('admin.reports.preview-risk-model') }}">
+                        @csrf
+                        <input type="hidden" name="from_date" value="{{ $fromDate }}">
+                        <input type="hidden" name="to_date" value="{{ $toDate }}">
+                        <input type="hidden" name="outlet_id" value="{{ $selectedOutletId }}">
+                        <button class="admin-submit-button" type="submit">Show Experimental Preview</button>
+                        <p class="admin-risk-note">For demonstration: Preview experimental predictions. The tree is not saved</p>
+                    </form>
+                </div>
 
                 @if (session('risk_preview_error'))
                     <p class="admin-error-message" role="alert">{{ session('risk_preview_error') }}</p>
@@ -132,16 +132,22 @@
                 @if (session('risk_experimental_preview'))
                     <div class="admin-risk-unavailable" role="region" aria-label="Experimental prediction preview">
                         <strong>Experimental preview — demonstration only</strong>
-                        <p>This tree has not been approved for normal predictions. Its results may be unreliable; do not use them for decisions.</p>
-                        <p>Test result: {{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }} correct; simple baseline: {{ session('risk_experimental_preview')['correct_baseline_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}.</p>
-                        <p>No quantity left unreserved identified: {{ session('risk_experimental_preview')['correct_no_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_no_unsold_count'] }}. Some quantity left unreserved identified: {{ session('risk_experimental_preview')['correct_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_unsold_count'] }}.</p>
-                        <p>These predictions use the original listing details and do not reflect later reservations. Historical date filters do not apply.</p>
+                        <p class="admin-risk-note">Predictions may be unreliable. Do not use them for decisions.</p>
+                        <p class="admin-risk-note">Test results compare predictions with recorded outcomes.</p>
+                        <div class="admin-risk-test-results" aria-label="Experimental model test results">
+                            <div><span>Correct predictions</span><strong>{{ session('risk_experimental_preview')['correct_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
+                            <div><span>Baseline correct</span><strong>{{ session('risk_experimental_preview')['correct_baseline_predictions'] }} of {{ session('risk_experimental_preview')['test_count'] }}</strong></div>
+                            <div><span>Fully reserved identified</span><strong>{{ session('risk_experimental_preview')['correct_no_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_no_unsold_count'] }}</strong></div>
+                            <div><span>Some unreserved identified</span><strong>{{ session('risk_experimental_preview')['correct_unsold_predictions'] }} of {{ session('risk_experimental_preview')['test_unsold_count'] }}</strong></div>
+                        </div>
+                        <p class="admin-risk-note">The baseline always predicts the most common training outcome.</p>
+                        <p class="admin-risk-note">Predictions use original listing details. Later reservations and report date filters are not included.</p>
                         @if (count(session('risk_experimental_preview')['predictions']) === 0)
                             <p>No eligible active listings are available for this preview.</p>
                         @else
                             <div class="admin-table-wrapper">
                                 <table class="admin-table">
-                                    <thead><tr><th>Listing</th><th>Outlet</th><th>Pickup Deadline</th><th>Initial Quantity</th><th>Available Now</th><th>Experimental Prediction</th></tr></thead>
+                                    <thead><tr><th>Listing</th><th>Outlet</th><th>Pickup Deadline</th><th>Initial Quantity</th><th>Available Now</th><th>Prediction at Pickup Deadline</th></tr></thead>
                                     <tbody>
                                         @foreach (session('risk_experimental_preview')['predictions'] as $previewListing)
                                             <tr>
@@ -152,9 +158,9 @@
                                                 <td>{{ $previewListing['available_quantity'] }}</td>
                                                 <td>
                                                     @if ($previewListing['prediction'] === 'has_unsold_quantity')
-                                                        Some quantity left unreserved
+                                                        <span class="admin-risk-label admin-risk-label-unsold">Some unreserved</span>
                                                     @elseif ($previewListing['prediction'] === 'no_unsold_quantity')
-                                                        No quantity left unreserved
+                                                        <span class="admin-risk-label admin-risk-label-reserved">Fully reserved</span>
                                                     @endif
                                                 </td>
                                             </tr>

@@ -298,10 +298,13 @@ test('the experimental preview uses an evaluated tree without saving a model', f
     $this->actingAs($admin)->get(route('admin.reports', $reportFilters))
         ->assertOk()
         ->assertSee('Experimental preview — demonstration only')
-        ->assertSee('Test result: 5 of 10 correct; simple baseline: 5 of 10.')
+        ->assertSee('Correct predictions')
+        ->assertSee('Baseline correct')
+        ->assertSee('5 of 10')
         ->assertSee('Preview Active Meal')
         ->assertDontSee('Past Deadline Preview Meal')
         ->assertDontSee('Other Outlet Preview Meal')
-        ->assertSee('Experimental Prediction')
-        ->assertSee('do not use them for decisions');
+        ->assertSee('Prediction at Pickup Deadline')
+        ->assertSee('Some unreserved')
+        ->assertSee('Do not use them for decisions.');
 });
